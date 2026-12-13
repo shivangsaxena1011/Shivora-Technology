@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { servicesData } from "@/config/services";
 import { ShivoraLogo } from "@/components/common/ShivoraLogo";
 
 function SocialIcon({ kind }: { kind: "linkedin" | "instagram" | "github" }) {
@@ -60,34 +61,42 @@ function SocialIcon({ kind }: { kind: "linkedin" | "instagram" | "github" }) {
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const activeSocials = siteConfig.socialLinks.filter((s) => Boolean(s.href));
 
   return (
-    <footer className="border-t border-white/10 bg-[#080B16]">
+    <footer className="border-t border-white/10 bg-[#0B0716]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Brand */}
-          <div className="md:col-span-5">
-            <ShivoraLogo showSubLabel />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#A0AAB9]">
-              {siteConfig.tagline} {siteConfig.secondaryTagline}.
+          <div className="md:col-span-4">
+            <ShivoraLogo />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              {siteConfig.positioning} Websites, AI workflow automation, custom
+              software, dashboards, and system integrations for modern
+              businesses.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 text-xs text-[#A0AAB9]">
-              <MapPin className="h-3.5 w-3.5 text-[#72E4C3]" aria-hidden="true" />
-              <span>{siteConfig.location.display}</span>
-            </div>
+            {siteConfig.contact.email && (
+              <a
+                href={`mailto:${siteConfig.contact.email}`}
+                className="mt-4 inline-flex items-center gap-2 text-xs text-slate-300 transition-colors hover:text-[#A855F7]"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#A855F7]" aria-hidden="true" />
+                <span>{siteConfig.contact.email}</span>
+              </a>
+            )}
           </div>
 
           {/* Navigation */}
-          <div className="md:col-span-3">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] text-xs font-semibold uppercase tracking-[0.18em] text-[#F4F7FA]">
-              Navigation
+          <div className="md:col-span-2">
+            <h2 className="font-[family-name:var(--font-space-grotesk)] text-xs font-semibold uppercase tracking-[0.18em] text-[#F8FAFC]">
+              Company
             </h2>
             <ul className="mt-4 space-y-2.5">
               {siteConfig.navigation.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-sm text-[#A0AAB9] transition-colors hover:text-[#72E4C3]"
+                    className="text-sm text-slate-400 transition-colors hover:text-[#A855F7]"
                   >
                     {item.label}
                   </Link>
@@ -96,17 +105,36 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Legal & Social */}
-          <div className="md:col-span-4">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] text-xs font-semibold uppercase tracking-[0.18em] text-[#F4F7FA]">
-              Legal & Connect
+          {/* Core Services */}
+          <div className="md:col-span-3">
+            <h2 className="font-[family-name:var(--font-space-grotesk)] text-xs font-semibold uppercase tracking-[0.18em] text-[#F8FAFC]">
+              Services
             </h2>
             <ul className="mt-4 space-y-2.5">
-              {siteConfig.legalLinks.map((item) => (
+              {servicesData.map((service) => (
+                <li key={service.slug}>
+                  <Link
+                    href={`/services/${service.slug}`}
+                    className="text-sm text-slate-400 transition-colors hover:text-[#A855F7]"
+                  >
+                    {service.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Resources & Legal */}
+          <div className="md:col-span-3">
+            <h2 className="font-[family-name:var(--font-space-grotesk)] text-xs font-semibold uppercase tracking-[0.18em] text-[#F8FAFC]">
+              Resources &amp; Legal
+            </h2>
+            <ul className="mt-4 space-y-2.5">
+              {siteConfig.footerLinks.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-sm text-[#A0AAB9] transition-colors hover:text-[#72E4C3]"
+                    className="text-sm text-slate-400 transition-colors hover:text-[#A855F7]"
                   >
                     {item.label}
                   </Link>
@@ -114,51 +142,32 @@ export function Footer() {
               ))}
             </ul>
 
-            <div className="mt-6">
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#A0AAB9]">
-                Social Channels
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                {siteConfig.socialLinks.map((social) => {
-                  if (!social.href) {
-                    return (
-                      <span
-                        key={social.key}
-                        title={`${social.label} URL configurable in site settings`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#101725] px-3 py-1.5 text-xs text-[#A0AAB9]/70"
-                      >
-                        <SocialIcon kind={social.key} />
-                        <span>{social.label}</span>
-                      </span>
-                    );
-                  }
-                  return (
-                    <a
-                      key={social.key}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={social.label}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#101725] px-3 py-1.5 text-xs text-[#F4F7FA] transition-colors hover:border-[#72E4C3]/50 hover:text-[#72E4C3]"
-                    >
-                      <SocialIcon kind={social.key} />
-                      <span>{social.label}</span>
-                      <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-                    </a>
-                  );
-                })}
+            {activeSocials.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                {activeSocials.map((social) => (
+                  <a
+                    key={social.key}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#1A0F2E]/70 px-3 py-1.5 text-xs text-[#F8FAFC] transition-colors hover:border-[#A855F7]/60 hover:text-[#A855F7]"
+                  >
+                    <SocialIcon kind={social.key} />
+                    <span>{social.label}</span>
+                    <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+                  </a>
+                ))}
               </div>
-            </div>
+            )}
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#A0AAB9] sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center">
           <p>
-            &copy; {currentYear} {siteConfig.name}. {siteConfig.ecosystemNote}
+            &copy; {currentYear} {siteConfig.name}. All rights reserved.
           </p>
-          <p className="text-[#A0AAB9]/80">
-            Serving businesses in Bhopal, Madhya Pradesh &amp; across India.
-          </p>
+          <p>Digital Solutions &bull; AI Automation &bull; Custom Software</p>
         </div>
       </div>
     </footer>

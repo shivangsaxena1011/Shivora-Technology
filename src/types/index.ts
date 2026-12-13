@@ -10,39 +10,52 @@ export interface SocialLink {
 }
 
 export interface ServiceItem {
-  id: string;
+  slug: string;
   code: string;
   title: string;
   shortTitle: string;
+  tagline: string;
   summary: string;
-  businessProblem: string;
+  businessBenefits: string[];
   deliverables: string[];
   idealFor: string[];
-  startingPriceInr: number;
-  estimatedTimeline: string;
+  useCases: string[];
 }
 
-export interface ProjectConcept {
-  slug: string;
+export interface SolutionBlueprint {
+  id: string;
+  category: "Web Platforms" | "AI & Automation" | "Custom Software" | "Dashboards & APIs";
   title: string;
-  category: "Websites" | "Dashboards" | "Hospitality";
-  badge: "CONCEPT DEMONSTRATION";
-  tagline: string;
   problem: string;
   solution: string;
-  technologies: string[];
-  outcomes: string[];
-  keyFeatures: string[];
-  previewType: "eduflow" | "stockpilot" | "tablecraft";
+  capabilities: string[];
+  relatedServiceSlug: string;
 }
 
-export interface PricingTier {
-  id: string;
-  name: string;
-  startingPrice: string;
+export interface IndustryItem {
+  slug: string;
+  title: string;
+  challenge: string;
+  howWeHelp: string;
+  recommendedSolutions: string[];
+  iconName:
+    | "Building2"
+    | "Rocket"
+    | "Store"
+    | "GraduationCap"
+    | "BookOpen"
+    | "Briefcase"
+    | "ShoppingBag"
+    | "Wrench"
+    | "Layers";
+}
+
+export interface ProcessStep {
+  step: string;
+  title: string;
   summary: string;
-  highlights: string[];
-  idealFor: string;
+  details: string;
+  outputs: string[];
 }
 
 export interface FaqItem {
@@ -50,27 +63,22 @@ export interface FaqItem {
   answer: string;
 }
 
-export interface IndustryItem {
-  title: string;
-  problem: string;
-  solution: string;
-  iconName:
-    | "GraduationCap"
-    | "Stethoscope"
-    | "UtensilsCrossed"
-    | "ShoppingBag"
-    | "Building2"
-    | "Briefcase";
-}
-
-export interface ContactFormData {
+export interface ProjectInquiryInput {
   fullName: string;
   businessName: string;
   email: string;
   phone: string;
-  service: string;
-  budgetRange: string;
-  description: string;
+  businessType: string;
+  requiredService: string;
+  projectDescription: string;
+  expectedTimeline: string;
+  approximateBudget?: string;
+  referenceWebsite?: string;
+  // Anti-spam fields
+  companyWebsiteConfirm?: string;
+  formStartedAt?: number;
 }
 
-export type ContactFormErrors = Partial<Record<keyof ContactFormData, string>>;
+export type ProjectInquiryErrors = Partial<
+  Record<keyof ProjectInquiryInput | "form", string>
+>;

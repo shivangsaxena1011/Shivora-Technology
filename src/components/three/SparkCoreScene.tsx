@@ -11,7 +11,7 @@ interface SparkCoreSceneProps {
 }
 
 interface OrbitModuleProps {
-  label: "WEB" | "SYSTEMS" | "DATA";
+  label: "WEB" | "AI & AUTO" | "SYSTEMS";
   radius: number;
   speed: number;
   phase: number;
@@ -41,8 +41,8 @@ function OrbitModule({
       groupRef.current.position.y = Math.sin(t * 1.4) * tilt;
     }
     if (meshRef.current) {
-      meshRef.current.rotation.x += delta * 0.5;
-      meshRef.current.rotation.y += delta * 0.7;
+      meshRef.current.rotation.x += delta * 0.48;
+      meshRef.current.rotation.y += delta * 0.65;
       const targetScale = hovered ? 1.25 : 1;
       meshRef.current.scale.lerp(
         new THREE.Vector3(targetScale, targetScale, targetScale),
@@ -66,16 +66,16 @@ function OrbitModule({
         }}
       >
         {geometryType === "octahedron" && <octahedronGeometry args={[0.26, 0]} />}
-        {geometryType === "box" && <boxGeometry args={[0.36, 0.36, 0.36]} />}
+        {geometryType === "box" && <boxGeometry args={[0.35, 0.35, 0.35]} />}
         {geometryType === "dodecahedron" && (
           <dodecahedronGeometry args={[0.25, 0]} />
         )}
         <meshStandardMaterial
-          color={hovered ? accentColor : "#141E2C"}
+          color={hovered ? accentColor : "#1A0F2E"}
           emissive={accentColor}
-          emissiveIntensity={hovered ? 0.95 : 0.38}
-          metalness={0.75}
-          roughness={0.22}
+          emissiveIntensity={hovered ? 1.05 : 0.45}
+          metalness={0.78}
+          roughness={0.2}
           wireframe={geometryType === "box" && !hovered}
         />
       </mesh>
@@ -86,13 +86,13 @@ function OrbitModule({
         style={{ pointerEvents: "none" }}
       >
         <div
-          className="rounded border px-2 py-0.5 text-[10px] font-semibold tracking-[0.18em] transition-colors"
+          className="rounded border px-2 py-0.5 text-[10px] font-semibold tracking-[0.16em] whitespace-nowrap transition-colors"
           style={{
             borderColor: hovered
               ? accentColor
               : "rgba(255, 255, 255, 0.16)",
-            backgroundColor: "rgba(8, 11, 22, 0.85)",
-            color: hovered ? accentColor : "#F4F7FA",
+            backgroundColor: "rgba(11, 7, 22, 0.88)",
+            color: hovered ? accentColor : "#F8FAFC",
           }}
         >
           {label}
@@ -111,7 +111,7 @@ function SparkCoreAssembly({ isMobile, scrollProgress }: SparkCoreSceneProps) {
 
   const ringMaterialProps = useMemo(
     () => ({
-      color: "#1B283A",
+      color: "#22133D",
       metalness: 0.88,
       roughness: 0.2,
     }),
@@ -123,8 +123,8 @@ function SparkCoreAssembly({ isMobile, scrollProgress }: SparkCoreSceneProps) {
     const pointerY = state.pointer.y;
 
     if (rootRef.current) {
-      const targetRotY = pointerX * 0.35 + scrollProgress * 1.1;
-      const targetRotX = -pointerY * 0.22 + scrollProgress * 0.25;
+      const targetRotY = pointerX * 0.32 + scrollProgress * 1.05;
+      const targetRotX = -pointerY * 0.2 + scrollProgress * 0.22;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
         rootRef.current.rotation.y,
         targetRotY,
@@ -137,20 +137,20 @@ function SparkCoreAssembly({ isMobile, scrollProgress }: SparkCoreSceneProps) {
       );
       rootRef.current.position.y = THREE.MathUtils.lerp(
         rootRef.current.position.y,
-        -scrollProgress * 0.65,
+        -scrollProgress * 0.6,
         0.06
       );
     }
 
     if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.28;
-      coreRef.current.rotation.z += delta * 0.15;
+      coreRef.current.rotation.y += delta * 0.26;
+      coreRef.current.rotation.z += delta * 0.14;
     }
     if (ring1Ref.current) {
-      ring1Ref.current.rotation.z += delta * 0.22;
+      ring1Ref.current.rotation.z += delta * 0.2;
     }
     if (ring2Ref.current) {
-      ring2Ref.current.rotation.x -= delta * 0.18;
+      ring2Ref.current.rotation.x -= delta * 0.16;
     }
     if (ring3Ref.current) {
       ring3Ref.current.rotation.y += delta * 0.14;
@@ -159,39 +159,39 @@ function SparkCoreAssembly({ isMobile, scrollProgress }: SparkCoreSceneProps) {
 
   return (
     <group ref={rootRef} scale={isMobile ? 0.78 : 1}>
-      <Float speed={1.6} rotationIntensity={0.18} floatIntensity={0.35}>
-        {/* Central Luminous Geometric Core */}
+      <Float speed={1.5} rotationIntensity={0.16} floatIntensity={0.32}>
+        {/* Outer Geometric Core */}
         <mesh ref={coreRef} castShadow>
           <icosahedronGeometry args={[0.92, 1]} />
           <meshStandardMaterial
-            color="#101725"
-            emissive="#72E4C3"
-            emissiveIntensity={0.42}
-            metalness={0.85}
+            color="#1A0F2E"
+            emissive="#A855F7"
+            emissiveIntensity={0.5}
+            metalness={0.84}
             roughness={0.18}
             wireframe
           />
         </mesh>
 
-        {/* Inner Energy Heart */}
+        {/* Inner Luminous Core */}
         <mesh>
           <octahedronGeometry args={[0.52, 0]} />
           <meshStandardMaterial
-            color="#72E4C3"
-            emissive="#72E4C3"
-            emissiveIntensity={1.2}
-            metalness={0.4}
+            color="#A855F7"
+            emissive="#F472B6"
+            emissiveIntensity={1.15}
+            metalness={0.45}
             roughness={0.15}
           />
         </mesh>
 
-        {/* Metallic Interconnected Rings */}
+        {/* Interconnected Metallic Rings */}
         <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.2, 0]}>
           <torusGeometry args={[1.55, 0.028, 16, 80]} />
           <meshStandardMaterial
             {...ringMaterialProps}
-            emissive="#72E4C3"
-            emissiveIntensity={0.22}
+            emissive="#A855F7"
+            emissiveIntensity={0.28}
           />
         </mesh>
 
@@ -199,7 +199,7 @@ function SparkCoreAssembly({ isMobile, scrollProgress }: SparkCoreSceneProps) {
           <torusGeometry args={[1.88, 0.022, 16, 80]} />
           <meshStandardMaterial
             {...ringMaterialProps}
-            emissive="#C3A5FF"
+            emissive="#F472B6"
             emissiveIntensity={0.25}
           />
         </mesh>
@@ -207,50 +207,49 @@ function SparkCoreAssembly({ isMobile, scrollProgress }: SparkCoreSceneProps) {
         <mesh ref={ring3Ref} rotation={[Math.PI / 2.2, -Math.PI / 6, 0]}>
           <torusGeometry args={[2.18, 0.016, 12, 80]} />
           <meshStandardMaterial
-            color="#24344D"
+            color="#2B184B"
             metalness={0.85}
             roughness={0.25}
           />
         </mesh>
       </Float>
 
-      {/* Orbiting Modules: WEB, SYSTEMS, DATA */}
+      {/* Orbiting Capabilities */}
       <OrbitModule
         label="WEB"
         radius={2.35}
         speed={0.42}
         phase={0}
         tilt={0.45}
-        accentColor="#72E4C3"
+        accentColor="#A855F7"
         geometryType="octahedron"
       />
       <OrbitModule
-        label="SYSTEMS"
+        label="AI & AUTO"
         radius={2.55}
         speed={0.34}
         phase={(Math.PI * 2) / 3}
         tilt={-0.55}
-        accentColor="#C3A5FF"
+        accentColor="#F472B6"
         geometryType="box"
       />
       <OrbitModule
-        label="DATA"
+        label="SYSTEMS"
         radius={2.2}
         speed={0.48}
         phase={(Math.PI * 4) / 3}
         tilt={0.35}
-        accentColor="#72E4C3"
+        accentColor="#A855F7"
         geometryType="dodecahedron"
       />
 
-      {/* Controlled Energy Particles */}
       <Sparkles
         count={isMobile ? 28 : 65}
         scale={6.2}
         size={1.8}
-        speed={0.32}
+        speed={0.3}
         opacity={0.55}
-        color="#72E4C3"
+        color="#A855F7"
       />
     </group>
   );
@@ -272,9 +271,9 @@ export default function SparkCoreScene({
       style={{ width: "100%", height: "100%" }}
     >
       <ambientLight intensity={0.45} />
-      <pointLight position={[4, 4, 4]} intensity={24} color="#72E4C3" />
-      <pointLight position={[-4, -3, 3]} intensity={18} color="#C3A5FF" />
-      <directionalLight position={[0, 5, 5]} intensity={1.1} color="#F4F7FA" />
+      <pointLight position={[4, 4, 4]} intensity={24} color="#A855F7" />
+      <pointLight position={[-4, -3, 3]} intensity={18} color="#F472B6" />
+      <directionalLight position={[0, 5, 5]} intensity={1.1} color="#F8FAFC" />
       <SparkCoreAssembly isMobile={isMobile} scrollProgress={scrollProgress} />
     </Canvas>
   );

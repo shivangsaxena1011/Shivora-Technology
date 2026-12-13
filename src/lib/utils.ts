@@ -1,34 +1,30 @@
 import { siteConfig } from "@/config/site";
-import type { ContactFormData } from "@/types";
+import type { ProjectInquiryInput } from "@/types";
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
 }
 
-export function formatInr(amount: number): string {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-export function buildEnquiryMessage(data: ContactFormData): string {
+export function buildEnquirySummary(data: ProjectInquiryInput): string {
   const lines = [
-    `Hello ${siteConfig.name} Team,`,
-    "",
-    "I would like to discuss a digital project:",
-    `• Name: ${data.fullName.trim()}`,
-    `• Business / Organization: ${data.businessName.trim()}`,
-    `• Email: ${data.email.trim()}`,
-    `• Phone / WhatsApp: ${data.phone.trim()}`,
-    `• Required Service: ${data.service}`,
-    `• Indicative Budget: ${data.budgetRange}`,
-    "",
-    "Project Details:",
-    data.description.trim(),
+    `Project Inquiry for ${siteConfig.name}`,
+    `• Name: ${data.fullName}`,
+    `• Business / Organization: ${data.businessName}`,
+    `• Business Type: ${data.businessType}`,
+    `• Email: ${data.email}`,
+    `• Phone: ${data.phone}`,
+    `• Required Service: ${data.requiredService}`,
+    `• Expected Timeline: ${data.expectedTimeline}`,
   ];
 
+  if (data.approximateBudget) {
+    lines.push(`• Approximate Budget: ${data.approximateBudget}`);
+  }
+  if (data.referenceWebsite) {
+    lines.push(`• Reference Website: ${data.referenceWebsite}`);
+  }
+
+  lines.push("", "Project Description:", data.projectDescription);
   return lines.join("\n");
 }
 
@@ -43,11 +39,11 @@ export function buildWhatsAppUrl(
 
 export function buildMailtoUrl(
   email: string,
-  data: ContactFormData
+  data: ProjectInquiryInput
 ): string | null {
   const trimmed = email.trim();
   if (!trimmed) return null;
-  const subject = `Project Enquiry: ${data.service} — ${data.businessName.trim() || data.fullName.trim()}`;
-  const body = buildEnquiryMessage(data);
+  const subject = `Project Inquiry: ${data.requiredService} — ${data.businessName || data.fullName}`;
+  const body = buildEnquirySummary(data);
   return `mailto:${trimmed}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

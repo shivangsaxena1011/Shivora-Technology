@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { ShivoraLogo } from "@/components/common/ShivoraLogo";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ export function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
         scrolled || mobileOpen
-          ? "border-b border-white/10 bg-[#080B16]/88 backdrop-blur-md"
+          ? "border-b border-white/10 bg-[#0B0716]/90 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       )}
     >
@@ -61,9 +61,9 @@ export function Navbar() {
         <Link
           href="/"
           aria-label="SHIVORA Technologies Home"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#72E4C3]"
+          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]"
         >
-          <ShivoraLogo showSubLabel />
+          <ShivoraLogo />
         </Link>
 
         {/* Desktop Nav */}
@@ -76,17 +76,17 @@ export function Navbar() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
+                    "relative rounded-md px-3 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "text-[#72E4C3]"
-                      : "text-[#A0AAB9] hover:text-[#F4F7FA]"
+                      ? "text-[#A855F7]"
+                      : "text-slate-300 hover:text-[#F8FAFC]"
                   )}
                 >
                   {item.label}
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-3.5 -bottom-0.5 h-px bg-[#72E4C3]"
+                      className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-[#A855F7] to-[#F472B6]"
                     />
                   )}
                 </Link>
@@ -97,10 +97,10 @@ export function Navbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#72E4C3]/40 bg-[#72E4C3]/10 px-4 py-2.5 text-sm font-medium text-[#72E4C3] transition-all hover:border-[#72E4C3] hover:bg-[#72E4C3] hover:text-[#080B16]"
+            href="/start-your-project"
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#EC4899] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(168,85,247,0.28)] transition-opacity hover:opacity-90"
           >
-            <span>Let&apos;s Build Something</span>
+            <span>Start Your Project</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -112,7 +112,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#101725] text-[#F4F7FA] transition-colors hover:border-[#72E4C3]/50 lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#1A0F2E] text-[#F8FAFC] transition-colors hover:border-[#A855F7]/60 lg:hidden"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" aria-hidden="true" />
@@ -122,11 +122,11 @@ export function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className="border-t border-white/10 bg-[#080B16] px-4 pb-8 pt-4 lg:hidden"
+          className="border-t border-white/10 bg-[#0B0716] px-4 pb-8 pt-4 lg:hidden"
         >
           <ul className="space-y-1">
             {siteConfig.navigation.map((item) => {
@@ -140,8 +140,8 @@ export function Navbar() {
                     className={cn(
                       "block rounded-lg px-4 py-3 text-base font-medium transition-colors",
                       active
-                        ? "border border-[#72E4C3]/30 bg-[#141E2C] text-[#72E4C3]"
-                        : "text-[#A0AAB9] hover:bg-[#101725] hover:text-[#F4F7FA]"
+                        ? "border border-[#A855F7]/40 bg-[#1A0F2E] text-[#A855F7]"
+                        : "text-slate-300 hover:bg-[#1A0F2E]/60 hover:text-[#F8FAFC]"
                     )}
                   >
                     {item.label}
@@ -152,11 +152,11 @@ export function Navbar() {
           </ul>
           <div className="mt-6 border-t border-white/10 pt-5">
             <Link
-              href="/contact"
+              href="/start-your-project"
               onClick={() => setMobileOpen(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#72E4C3] px-5 py-3 text-sm font-semibold text-[#080B16] transition-opacity hover:opacity-90"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#EC4899] px-5 py-3 text-sm font-semibold text-white"
             >
-              <span>Let&apos;s Build Something</span>
+              <span>Start Your Project</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

@@ -1,40 +1,22 @@
-import type {
-  FaqItem,
-  IndustryItem,
-  NavItem,
-  PricingTier,
-  SocialLink,
-} from "@/types";
+import type { FaqItem, IndustryItem, NavItem, ProcessStep, SocialLink } from "@/types";
 
 /**
  * Centralized site configuration for SHIVORA Technologies.
- * Update environment variables or values below to customize contact endpoints and social profiles.
+ * All public contact and social endpoints are optional and configured via environment variables.
  */
 export const siteConfig = {
   name: "SHIVORA Technologies",
   shortName: "SHIVORA",
-  parentOrg: "Youth Forge",
-  parentBadge: "A YOUTH FORGE COMPANY",
-  ecosystemNote: "Part of the Youth Forge ecosystem.",
-  tagline: "Transforming Ideas Into Technology.",
-  secondaryTagline:
-    "Web Development • Software • Automation • Digital Solutions",
-  editorialTagline: "We turn business ideas into digital reality.",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://shivoratechnologies.com",
+  positioning: "We Build Digital Solutions That Move Your Business Forward.",
+  heroHeadline: "Your Business Deserves Smarter Technology.",
+  heroSubheadline:
+    "From powerful websites to intelligent AI automation, SHIVORA Technologies builds digital solutions that simplify operations, improve efficiency, and help businesses grow.",
   description:
-    "SHIVORA Technologies is a digital solutions and software development studio under the Youth Forge ecosystem, helping businesses in Bhopal, Madhya Pradesh, and across India build websites, custom software, dashboards, and automation systems.",
-  location: {
-    city: "Bhopal",
-    state: "Madhya Pradesh",
-    country: "India",
-    display: "Bhopal, Madhya Pradesh, India",
-  },
+    "SHIVORA Technologies is a B2B digital solutions agency building websites, custom software, AI workflow automation, business dashboards, and API integrations for businesses, startups, and organizations.",
   contact: {
-    // Configure via NEXT_PUBLIC_WHATSAPP_NUMBER (international format without +, e.g. 9198XXXXXXXX)
-    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
-    // Configure via NEXT_PUBLIC_CONTACT_EMAIL
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
-    // Configure via NEXT_PUBLIC_PHONE_DISPLAY
-    phoneDisplay: process.env.NEXT_PUBLIC_PHONE_DISPLAY || "",
+    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
   },
   socialLinks: [
     {
@@ -56,282 +38,264 @@ export const siteConfig = {
   navigation: [
     { label: "Home", href: "/" },
     { label: "Services", href: "/services" },
-    { label: "Our Work", href: "/work" },
-    { label: "About", href: "/about" },
+    { label: "Solutions", href: "/solutions" },
+    { label: "Industries", href: "/industries" },
     { label: "Process", href: "/process" },
+    { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ] satisfies NavItem[],
-  legalLinks: [
+  footerLinks: [
+    { label: "Start Your Project", href: "/start-your-project" },
+    { label: "FAQ", href: "/faq" },
     { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Terms of Service", href: "/terms" },
+    { label: "Terms & Conditions", href: "/terms" },
   ] satisfies NavItem[],
-  budgetRanges: [
-    "₹3,999 – ₹7,999 (Launch)",
-    "₹8,000 – ₹14,999 (Business / Pro)",
-    "₹15,000 – ₹25,000 (Advanced / Dashboard)",
-    "₹25,000+ (Custom Software / Automation)",
-    "Not sure yet — need guidance",
+  businessTypes: [
+    "Small & Medium Business",
+    "Startup",
+    "Local Business",
+    "Coaching Institute",
+    "Educational Organization",
+    "Entrepreneur / Founder",
+    "Retail Business",
+    "Service Provider",
+    "Growing Organization",
+    "Other",
+  ],
+  timelines: [
+    "Immediate (1–2 weeks)",
+    "Standard (3–6 weeks)",
+    "Flexible (1–3 months)",
+    "Ongoing / Retainer",
+    "Not sure yet — need consultation",
+  ],
+  budgetOptions: [
+    "Under ₹15,000",
+    "₹15,000 – ₹35,000",
+    "₹35,000 – ₹75,000",
+    "₹75,000+",
+    "Prefer to discuss after scoping",
+  ],
+  exampleProjectPrompts: [
+    "I need a website for my coaching institute.",
+    "I want to automate my business operations.",
+    "I need a custom dashboard for managing company data.",
+    "I want an AI chatbot for customer support.",
+    "I need a complete business management application.",
   ],
 };
 
-export const capabilitiesIntro = [
+export const processSteps: ProcessStep[] = [
   {
-    code: "01",
-    title: "Digital Experiences",
-    description:
-      "Fast, clear, conversion-focused websites that represent your business credibly and make it effortless for customers to reach you.",
+    step: "Step 1",
+    title: "Understand Your Business",
+    summary: "We understand the customer's requirements and business problems.",
+    details:
+      "Before recommending any tool or interface, we study your daily workflow, customer journey, manual bottlenecks, and operational goals.",
+    outputs: ["Requirement summary", "Pain-point mapping", "Scope boundaries"],
   },
   {
-    code: "02",
-    title: "Business Systems",
-    description:
-      "Structured dashboards, enquiry trackers, and internal portals that replace scattered spreadsheets and manual follow-ups.",
+    step: "Step 2",
+    title: "Plan the Solution",
+    summary:
+      "We identify the appropriate technology and prepare a project roadmap.",
+    details:
+      "We select maintainable technologies, define data models and integrations, and outline clear milestones so expectations stay aligned.",
+    outputs: ["Architecture plan", "Milestone roadmap", "Clear deliverable list"],
   },
   {
-    code: "03",
-    title: "Intelligent Solutions",
-    description:
-      "Practical workflow automation and software integrations tailored to how your team actually operates every day.",
-  },
-];
-
-export const pipelineSteps = [
-  {
-    step: "01",
-    label: "BUSINESS PROBLEM",
-    detail: "Identify manual bottlenecks, lost enquiries, or unclear digital presence.",
+    step: "Step 3",
+    title: "Design & Development",
+    summary:
+      "We design and develop the solution according to agreed requirements.",
+    details:
+      "We craft responsive interfaces, structured backends, AI workflows, and dashboards iteratively—sharing tangible progress along the way.",
+    outputs: ["UI/UX implementation", "Core system & API build", "Automation setup"],
   },
   {
-    step: "02",
-    label: "DISCOVERY",
-    detail: "Map workflows, user needs, constraints, and measurable outcomes.",
+    step: "Step 4",
+    title: "Testing & Delivery",
+    summary: "We test the solution, fix issues, and prepare deployment.",
+    details:
+      "Every form, integration, mobile layout, and edge case is verified before production launch and structured team handover.",
+    outputs: ["QA & cross-device checks", "Production deployment", "Team walkthrough"],
   },
   {
-    step: "03",
-    label: "DESIGN",
-    detail: "Architect clean interfaces, data structures, and responsive journeys.",
-  },
-  {
-    step: "04",
-    label: "ENGINEERING",
-    detail: "Build modular, maintainable code with performance and reliability built in.",
-  },
-  {
-    step: "05",
-    label: "DIGITAL SOLUTION",
-    detail: "Deploy, hand over documentation, and support ongoing growth.",
+    step: "Step 5",
+    title: "Ongoing Support",
+    summary:
+      "We provide maintenance and technical assistance according to the agreed scope.",
+    details:
+      "As your business evolves, we remain available for updates, performance tuning, security patches, and incremental feature additions.",
+    outputs: ["Routine maintenance", "Performance checks", "Technical consulting"],
   },
 ];
 
 export const industriesData: IndustryItem[] = [
   {
-    title: "Education",
-    problem:
-      "Coaching institutes and schools often lose prospective admissions because course details, fee structures, and enquiry forms are buried in PDFs or WhatsApp chats.",
-    solution:
-      "Structured course portals, admission enquiry capture, and batch information hubs.",
-    iconName: "GraduationCap",
-  },
-  {
-    title: "Healthcare",
-    problem:
-      "Clinics and diagnostic centers struggle with unorganized appointment requests, unclear timings, and repetitive patient phone queries.",
-    solution:
-      "Clean clinic websites with doctor schedules, service clarity, and streamlined appointment booking requests.",
-    iconName: "Stethoscope",
-  },
-  {
-    title: "Food & Hospitality",
-    problem:
-      "Restaurants and cafes rely solely on third-party aggregators and lack a direct channel for table enquiries, catering requests, and brand storytelling.",
-    solution:
-      "Editorial digital menus, direct table/event enquiry flows, and location-ready web experiences.",
-    iconName: "UtensilsCrossed",
-  },
-  {
-    title: "Retail & Commerce",
-    problem:
-      "Local shops and distributors track stock, supplier orders, and daily sales across disconnected notebooks and Excel sheets.",
-    solution:
-      "Centralized inventory dashboards, CSV/Excel import portals, and low-stock alert workflows.",
-    iconName: "ShoppingBag",
-  },
-  {
-    title: "Real Estate",
-    problem:
-      "Property agencies lose high-intent leads when project listings are slow to load on mobile or lack structured site-visit scheduling.",
-    solution:
-      "Fast property showcase websites with filterable listings and instant WhatsApp/email lead routing.",
+    slug: "small-medium-businesses",
+    title: "Small & Medium Businesses",
+    challenge:
+      "Growing SMBs often outgrow spreadsheets and disconnected WhatsApp threads, losing visibility over leads, invoices, and team tasks.",
+    howWeHelp:
+      "We build credible company websites, unified enquiry pipelines, and lightweight internal portals tailored to your daily operations.",
+    recommendedSolutions: ["Business Websites", "Lead Automation", "Custom CRM"],
     iconName: "Building2",
   },
   {
-    title: "Startups & Professional Services",
-    problem:
-      "Consultants, agencies, and early-stage founders need credible digital launches and internal tools without enterprise overhead.",
-    solution:
-      "Focused MVPs, custom CRMs, and scalable web platforms built for clarity and speed.",
+    slug: "startups",
+    title: "Startups",
+    challenge:
+      "Early-stage teams need to launch reliable web platforms and automated onboarding fast without over-engineering or technical debt.",
+    howWeHelp:
+      "We engineer conversion-focused launch websites, MVP web applications, and API-connected operational workflows.",
+    recommendedSolutions: ["Custom Web Platforms", "API Integrations", "MVP Dashboards"],
+    iconName: "Rocket",
+  },
+  {
+    slug: "local-businesses",
+    title: "Local Businesses",
+    challenge:
+      "Local service brands often rely exclusively on word-of-mouth or third-party directories without owning their digital presence.",
+    howWeHelp:
+      "We create fast, mobile-first websites with clear service breakdowns, booking requests, and automated customer notifications.",
+    recommendedSolutions: ["Business Websites", "Booking Systems", "Customer Support Automation"],
+    iconName: "Store",
+  },
+  {
+    slug: "coaching-institutes",
+    title: "Coaching Institutes",
+    challenge:
+      "Institutes lose prospective admissions when course details, batch timings, and enquiry handling are trapped in static PDFs and manual follow-ups.",
+    howWeHelp:
+      "We deliver structured course & batch websites, admission enquiry automation, and student/fee management tools.",
+    recommendedSolutions: ["Educational Websites", "Lead Management Automation", "Student Portals"],
+    iconName: "GraduationCap",
+  },
+  {
+    slug: "educational-organizations",
+    title: "Educational Organizations",
+    challenge:
+      "Schools, academies, and training centers struggle to coordinate notices, parent enquiries, and administrative records across departments.",
+    howWeHelp:
+      "We build organized web portals, structured notice systems, and administrative dashboards that simplify staff coordination.",
+    recommendedSolutions: ["Educational Portals", "Admin Dashboards", "Document Workflows"],
+    iconName: "BookOpen",
+  },
+  {
+    slug: "entrepreneurs",
+    title: "Entrepreneurs",
+    challenge:
+      "Founders and solo operators spend too many hours on repetitive administrative tasks instead of product delivery and client growth.",
+    howWeHelp:
+      "We automate repetitive scheduling, lead capture, and reporting so small teams operate with greater leverage.",
+    recommendedSolutions: ["Landing Pages", "Workflow Automation", "AI Assistants"],
     iconName: "Briefcase",
+  },
+  {
+    slug: "retail-businesses",
+    title: "Retail Businesses",
+    challenge:
+      "Retail stores and distributors face stock discrepancies and slow reporting when inventory and sales live in separate files.",
+    howWeHelp:
+      "We build e-commerce storefronts, inventory tracking dashboards, and Excel/CSV management portals.",
+    recommendedSolutions: ["E-commerce Websites", "Inventory Management", "Sales Dashboards"],
+    iconName: "ShoppingBag",
+  },
+  {
+    slug: "service-providers",
+    title: "Service Providers",
+    challenge:
+      "Clinics, consultants, agencies, and repair firms lose bookings when appointment requests and client updates are handled manually.",
+    howWeHelp:
+      "We implement booking and appointment systems, client portals, and automated reminder workflows.",
+    recommendedSolutions: ["Appointment Systems", "CRM Applications", "Communication Integrations"],
+    iconName: "Wrench",
+  },
+  {
+    slug: "growing-organizations",
+    title: "Growing Organizations",
+    challenge:
+      "Expanding teams need disparate tools—billing, databases, and reporting—to communicate reliably without manual data entry.",
+    howWeHelp:
+      "We design custom ERP-style applications, third-party API integrations, and executive performance dashboards.",
+    recommendedSolutions: ["ERP-Style Applications", "API Integrations", "Reporting Systems"],
+    iconName: "Layers",
   },
 ];
 
 export const whyShivoraPoints = [
   {
-    title: "Business-first approach",
+    title: "Business-First Engineering",
     description:
-      "Every interface and line of code starts with the operational problem you are trying to solve—not unnecessary visual clutter.",
+      "We start by understanding your operational bottleneck so every feature serves a clear business purpose—never bloated technology for its own sake.",
   },
   {
-    title: "Custom-built solutions",
+    title: "Practical AI & Automation",
     description:
-      "We tailor layouts, workflows, and data structures to match how your business works rather than forcing rigid templates.",
+      "We apply AI and workflow automation where they genuinely save hours: lead routing, customer support triage, document processing, and data syncing.",
   },
   {
-    title: "Responsive experiences",
+    title: "Built to Match Your Workflow",
     description:
-      "Designed mobile-first so customers on phones, tablets, and desktops get fast, legible, and reliable interactions.",
+      "Instead of forcing your team into rigid templates, we tailor interfaces, dashboards, and internal tools around how your business actually operates.",
   },
   {
-    title: "Clear communication",
+    title: "Transparent Communication",
     description:
-      "Plain-language scopes, realistic timelines, and regular progress checkpoints from initial discovery to launch.",
+      "You receive clear scope definitions, honest technical recommendations, and structured milestone updates from discovery through deployment.",
   },
   {
-    title: "Maintainable development",
+    title: "Reliable, Maintainable Code",
     description:
-      "Clean, modular architecture that your team can update, extend, and scale without starting over.",
+      "We build on modern, widely supported web standards with clean architecture, input validation, and responsive performance across devices.",
   },
   {
-    title: "Transparent project delivery",
+    title: "Ongoing Technical Partnership",
     description:
-      "Upfront clarity on deliverables, third-party costs, and handover—with no hidden lock-ins.",
-  },
-];
-
-export const processSteps = [
-  {
-    step: "01",
-    title: "DISCOVER",
-    subtitle: "Understand the business and its requirements.",
-    description:
-      "We examine your current workflow, target audience, bottlenecks, and goals to define a practical scope.",
-  },
-  {
-    step: "02",
-    title: "DESIGN",
-    subtitle: "Plan the experience and solution architecture.",
-    description:
-      "We structure the information hierarchy, user journeys, visual direction, and technical blueprint before writing production code.",
-  },
-  {
-    step: "03",
-    title: "DEVELOP",
-    subtitle: "Build, test and refine the solution.",
-    description:
-      "We engineer the frontend, business logic, and integrations iteratively—verifying responsiveness, accessibility, and edge cases.",
-  },
-  {
-    step: "04",
-    title: "DEPLOY",
-    subtitle: "Launch, hand over and support the solution.",
-    description:
-      "We ship to production, walk your team through how everything works, and remain available for maintenance and future iterations.",
-  },
-];
-
-export const pricingTiers: PricingTier[] = [
-  {
-    id: "launch",
-    name: "LAUNCH",
-    startingPrice: "₹3,999",
-    summary: "Single-page business website.",
-    idealFor: "Local businesses, clinics, and independent professionals",
-    highlights: [
-      "Clean single-page responsive layout",
-      "Service overview & clear call-to-action",
-      "WhatsApp & direct contact integration",
-      "Mobile-first performance & basic SEO setup",
-    ],
-  },
-  {
-    id: "business",
-    name: "BUSINESS",
-    startingPrice: "₹7,999",
-    summary: "Professional business website.",
-    idealFor: "Growing businesses, coaching institutes, and service firms",
-    highlights: [
-      "Multi-section structured brand presence",
-      "Custom visual direction & interactive UI",
-      "Enquiry capture & WhatsApp lead formatting",
-      "Search-ready metadata & speed optimization",
-    ],
-  },
-  {
-    id: "professional",
-    name: "PROFESSIONAL",
-    startingPrice: "₹12,999",
-    summary: "Multi-page website and advanced features.",
-    idealFor: "Established brands, real estate, and multi-service companies",
-    highlights: [
-      "Dedicated pages for services, work & about",
-      "Filterable catalogs, galleries, or portals",
-      "Enhanced motion & interactive components",
-      "Analytics-ready structure & launch handover",
-    ],
-  },
-  {
-    id: "custom-systems",
-    name: "CUSTOM SYSTEMS",
-    startingPrice: "₹19,999",
-    summary: "Dashboards and custom business applications.",
-    idealFor: "Operations-heavy teams needing software or automation",
-    highlights: [
-      "Custom dashboards, CRM, or inventory portals",
-      "CSV/Excel workflows & process automation",
-      "Role-aware interfaces & structured data views",
-      "Tailored architecture & ongoing support options",
-    ],
+      "Launch is not the finish line—we provide structured handover, documentation, and ongoing support aligned with your agreed scope.",
   },
 ];
 
 export const faqItems: FaqItem[] = [
   {
-    question: "What services does SHIVORA Technologies offer?",
+    question: "What kind of businesses does SHIVORA Technologies work with?",
     answer:
-      "SHIVORA Technologies offers website development, interactive business dashboards, custom business software (such as CRMs, appointment systems, and enquiry portals), workflow automation, and ongoing digital maintenance and support.",
+      "We work with small and medium-sized businesses, startups, local businesses, coaching institutes, educational organizations, entrepreneurs, retail businesses, and service providers looking to modernize their websites, automate workflows, or build custom software.",
   },
   {
-    question: "Can you create a website for a small business?",
+    question: "How is SHIVORA different from a generic template agency?",
     answer:
-      "Yes. We work with local businesses, coaching institutes, clinics, restaurants, retail shops, and independent service providers across Bhopal, Madhya Pradesh, and India—starting with focused Launch packages designed for clarity and real customer enquiries.",
+      "We focus on solving real operational problems—not just delivering static pages. Whether you need a high-converting website, an AI-powered lead workflow, or a custom internal dashboard, we engineer systems tailored to your business workflow.",
   },
   {
-    question: "Do you build custom dashboards?",
+    question: "Can you integrate AI and automation into our existing tools?",
     answer:
-      "Yes. We design and build business dashboards that turn scattered spreadsheets, CSV exports, and daily operational records into clear, interactive views for sales, inventory, and reporting.",
+      "Yes. Through our AI & Workflow Automation and API & System Integration services, we connect forms, spreadsheets, CRMs, communication channels, and AI models to reduce repetitive manual work.",
   },
   {
-    question: "How much does website development cost?",
+    question: "Do you build custom software like CRMs, inventory tools, or booking systems?",
     answer:
-      "Indicative packages start at ₹3,999 for a single-page Launch website, ₹7,999 for a Business website, ₹12,999 for a multi-page Professional site, and ₹19,999 for Custom Systems. Final pricing depends on your exact scope, features, and integrations.",
+      "Yes. We design and build custom web applications—including CRM systems, inventory trackers, appointment scheduling tools, employee portals, and ERP-style internal management systems.",
   },
   {
-    question: "Who pays for domain and hosting?",
+    question: "What happens after I submit a project inquiry?",
     answer:
-      "Domain registration, paid hosting plans, premium third-party APIs, and external integrations are billed separately by the respective providers unless explicitly included in your written project proposal. We help you choose cost-effective options registered in your own name.",
+      "Your inquiry is validated, securely recorded in our system with a unique reference ID, and reviewed by our team. We then schedule a discovery conversation to understand your goals and prepare a clear roadmap and proposal.",
   },
   {
-    question: "Can you update an existing website?",
+    question: "Can you upgrade or maintain an existing website or software system?",
     answer:
-      "Yes. We can audit, redesign, fix bugs, improve mobile responsiveness, or add new sections and enquiry workflows to an existing website depending on its current codebase.",
+      "Yes. Through our Technical Support & Digital Consulting service, we assist with performance optimization, bug resolution, architecture upgrades, deployment assistance, and ongoing maintenance.",
   },
   {
-    question: "Do you provide maintenance?",
+    question: "How are timelines and pricing determined?",
     answer:
-      "Yes. Through our Digital Support service, we offer ongoing website maintenance, content updates, performance checks, bug fixes, and technical support so your systems stay reliable after launch.",
+      "Every project is scoped individually after discovery based on complexity, features, integrations, and timeline. Once requirements are clear, we provide a transparent written proposal with milestones before development begins.",
   },
   {
-    question: "How can I start a project?",
+    question: "Who owns the website, domain, and custom software once completed?",
     answer:
-      "Use the Contact page to share your business name, required service, and a brief description of what you want to build. You can send the formatted enquiry directly via WhatsApp or email, and we will schedule a discovery discussion.",
+      "Ownership, licensing, domain registration, and third-party hosting responsibilities are clearly defined in the agreed project proposal so there is full transparency from day one.",
   },
 ];

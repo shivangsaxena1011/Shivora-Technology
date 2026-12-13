@@ -1,87 +1,100 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { pipelineSteps } from "@/config/site";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { processSteps } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 export function PipelineSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const current = pipelineSteps[activeIndex];
+  const current = processSteps[activeIndex];
 
   return (
-    <section className="border-t border-white/10 bg-[#101725] py-20 sm:py-28">
+    <section className="border-t border-white/10 bg-[#130B24] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C3A5FF]">
-            Interactive Capabilities
-          </p>
-          <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F4F7FA] sm:text-4xl">
-            From an idea to a working system.
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#A0AAB9] sm:text-base">
-            Select any stage in our transformation pipeline to see how raw
-            operational challenges become structured digital products.
-          </p>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
+              Our Development Process
+            </p>
+            <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
+              A disciplined 5-step path from business problem to reliable system.
+            </h2>
+          </div>
+          <Link
+            href="/process"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#A855F7] transition-colors hover:text-[#F472B6]"
+          >
+            <span>Explore full workflow</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
 
-        {/* Interactive Pipeline Nodes */}
-        <div className="mt-12 flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:gap-2">
-          {pipelineSteps.map((node, index) => {
+        {/* 5 Interactive Step Selectors */}
+        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {processSteps.map((item, index) => {
             const isActive = index === activeIndex;
             return (
-              <React.Fragment key={node.step}>
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex(index)}
-                  onMouseEnter={() => setActiveIndex(index)}
+              <button
+                key={item.step}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className={cn(
+                  "flex flex-col items-start rounded-xl border p-4 text-left transition-all",
+                  isActive
+                    ? "border-[#A855F7] bg-[#1A0F2E] shadow-[0_0_24px_rgba(168,85,247,0.16)]"
+                    : "border-white/10 bg-[#0B0716]/70 hover:border-white/25"
+                )}
+              >
+                <span
                   className={cn(
-                    "flex flex-1 flex-col items-start rounded-xl border p-4 text-left transition-all",
-                    isActive
-                      ? "border-[#72E4C3] bg-[#141E2C] shadow-[0_0_24px_rgba(114,228,195,0.12)]"
-                      : "border-white/10 bg-[#080B16]/70 hover:border-white/25"
+                    "text-[11px] font-bold uppercase tracking-[0.18em]",
+                    isActive ? "text-[#F472B6]" : "text-slate-400"
                   )}
                 >
-                  <span
-                    className={cn(
-                      "text-[11px] font-semibold tracking-[0.18em]",
-                      isActive ? "text-[#72E4C3]" : "text-[#A0AAB9]"
-                    )}
-                  >
-                    STAGE {node.step}
-                  </span>
-                  <span className="mt-1.5 font-[family-name:var(--font-space-grotesk)] text-sm font-bold tracking-wide text-[#F4F7FA]">
-                    {node.label}
-                  </span>
-                </button>
-
-                {index < pipelineSteps.length - 1 && (
-                  <div
-                    aria-hidden="true"
-                    className="flex items-center justify-center py-0.5 text-[#72E4C3]/60 lg:px-1"
-                  >
-                    <ArrowDown className="h-4 w-4 lg:hidden" />
-                    <ArrowRight className="hidden h-4 w-4 lg:block" />
-                  </div>
-                )}
-              </React.Fragment>
+                  {item.step}
+                </span>
+                <span className="mt-2 font-[family-name:var(--font-space-grotesk)] text-sm font-bold text-[#F8FAFC]">
+                  {item.title}
+                </span>
+              </button>
             );
           })}
         </div>
 
-        {/* Active Stage Readout */}
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#080B16] p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#72E4C3]">
-                Stage {current.step} &mdash; {current.label}
+        {/* Active Step Detail Card */}
+        <div className="mt-6 rounded-2xl border border-white/10 bg-[#0B0716] p-6 sm:p-8">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-8">
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A855F7]">
+                {current.step} &mdash; {current.title}
               </span>
-              <p className="mt-2 text-base leading-relaxed text-[#F4F7FA] sm:text-lg">
-                {current.detail}
+              <h3 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-[#F8FAFC]">
+                {current.summary}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                {current.details}
               </p>
             </div>
-            <div className="shrink-0 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-white/10 sm:text-4xl">
-              {current.step} / 05
+            <div className="rounded-xl border border-white/10 bg-[#1A0F2E]/50 p-4 lg:col-span-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                Key Outputs
+              </p>
+              <ul className="mt-3 space-y-2">
+                {current.outputs.map((out) => (
+                  <li
+                    key={out}
+                    className="flex items-center gap-2 text-xs text-[#F8FAFC]"
+                  >
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0 text-[#A855F7]"
+                      aria-hidden="true"
+                    />
+                    <span>{out}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
