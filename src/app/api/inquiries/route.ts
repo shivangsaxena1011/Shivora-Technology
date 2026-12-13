@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   countRecentSubmissionsByIpHash,
@@ -10,6 +11,13 @@ import { validateInquiryPayload } from "@/lib/validation";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_SUBMISSIONS_PER_WINDOW = 5;
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 function getClientIp(request: NextRequest): string {
   const cfIp = request.headers.get("cf-connecting-ip");
@@ -25,7 +33,7 @@ function getClientIp(request: NextRequest): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const contentType = request.headers.get("content-type") || "";
+    const contentType = (request.headers.get("content-type") || "").toLowerCase();
     if (!contentType.includes("application/json")) {
       return NextResponse.json(
         { ok: false, error: "Unsupported content type. Expected JSON." },
@@ -63,17 +71,20 @@ export async function POST(request: NextRequest) {
 
     if (
       typeof sanitized.formStartedAt === "number" &&
-      sanitized.formStartedAt > 0 &&
-      Date.now() - sanitized.formStartedAt < 1200
+      sanitized.formStartedAt > 0
     ) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Please take a moment to review your details before submitting.",
-        },
-        { status: 429 }
-      );
+      const elapsedMs = Date.now() - sanitized.formStartedAt;
+      // Ignore negative skew if client clock is slightly ahead of server UTC
+      if (elapsedMs >= 0 && elapsedMs < 1200) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Please take a moment to review your details before submitting.",
+          },
+          { status: 429 }
+        );
+      }
     }
 
     if (!valid) {
@@ -178,7 +189,7 @@ export async function GET(request: NextRequest) {
   ).trim();
   const providedKey = request.headers.get("x-admin-key")?.trim();
 
-  if (!adminKey || !providedKey || providedKey !== adminKey) {
+  if (!adminKey || !providedKey || !timingSafeEqualStr(providedKey, adminKey)) {
     return NextResponse.json(
       { ok: false, error: "Unauthorized." },
       { status: 401 }

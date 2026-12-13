@@ -32,11 +32,14 @@ interface SubmissionSuccessState {
 export function ProjectInquiryForm() {
   const searchParams = useSearchParams();
   const initialServiceParam = searchParams.get("service");
-  const initialService =
-    initialServiceParam &&
-    servicesData.some((s) => s.title === initialServiceParam)
-      ? initialServiceParam
-      : servicesData[0].title;
+  const matchedService = initialServiceParam
+    ? servicesData.find(
+        (s) => s.title === initialServiceParam || s.slug === initialServiceParam
+      )
+    : undefined;
+  const initialService = matchedService
+    ? matchedService.title
+    : servicesData[0].title;
 
   const [formStartedAt] = useState<number>(() => Date.now());
   const [formData, setFormData] = useState<ProjectInquiryInput>(() => ({
@@ -102,14 +105,23 @@ export function ProjectInquiryForm() {
         body: JSON.stringify(payload),
       });
 
-      const result = (await response.json()) as {
-        ok: boolean;
+      let result: {
+        ok?: boolean;
         referenceId?: string;
         createdAt?: string;
         message?: string;
         error?: string;
         fieldErrors?: ProjectInquiryErrors;
-      };
+      } = {};
+
+      try {
+        result = (await response.json()) as typeof result;
+      } catch {
+        result = {
+          ok: false,
+          error: "Unexpected server response. Please try again shortly.",
+        };
+      }
 
       if (!response.ok || !result.ok || !result.referenceId) {
         setErrors({

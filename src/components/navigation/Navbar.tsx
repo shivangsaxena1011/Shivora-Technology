@@ -28,6 +28,14 @@ export function Navbar() {
         setMobileOpen(false);
       }
     };
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const onViewportChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setMobileOpen(false);
+      }
+    };
+    desktopQuery.addEventListener("change", onViewportChange);
+
     if (mobileOpen) {
       document.body.style.overflow = "hidden";
       window.addEventListener("keydown", onKeyDown);
@@ -37,6 +45,7 @@ export function Navbar() {
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
+      desktopQuery.removeEventListener("change", onViewportChange);
     };
   }, [mobileOpen]);
 

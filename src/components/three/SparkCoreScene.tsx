@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Html, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
@@ -31,7 +31,14 @@ function OrbitModule({
 }: OrbitModuleProps) {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
+  const targetScaleVec = useMemo(() => new THREE.Vector3(1, 1, 1), []);
   const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      document.body.style.cursor = "auto";
+    };
+  }, []);
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime() * speed + phase;
@@ -43,11 +50,8 @@ function OrbitModule({
     if (meshRef.current) {
       meshRef.current.rotation.x += delta * 0.48;
       meshRef.current.rotation.y += delta * 0.65;
-      const targetScale = hovered ? 1.25 : 1;
-      meshRef.current.scale.lerp(
-        new THREE.Vector3(targetScale, targetScale, targetScale),
-        0.12
-      );
+      targetScaleVec.setScalar(hovered ? 1.25 : 1);
+      meshRef.current.scale.lerp(targetScaleVec, 0.12);
     }
   });
 
