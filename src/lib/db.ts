@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export interface StoredInquiryRecord {
   id: string;
@@ -34,11 +34,39 @@ export interface NewInquiryData {
   ipHash: string;
 }
 
+interface SqliteStatement {
+  run(...params: Array<string | number | null>): unknown;
+  get(...params: Array<string | number | null>): unknown;
+  all(...params: Array<string | number | null>): unknown[];
+}
+
+interface SqliteDb {
+  exec(sql: string): void;
+  prepare(sql: string): SqliteStatement;
+}
+
 const globalForDb = globalThis as unknown as {
-  __shivoraDb?: DatabaseSync;
+  __shivoraDb?: SqliteDb;
 };
 
-function getDatabasePath(): string {
+export async function getRuntimeEnv(): Promise<CloudflareEnv> {
+  try {
+    const ctx = await getCloudflareContext({ async: true });
+    if (ctx?.env) {
+      return ctx.env as CloudflareEnv;
+    }
+  } catch {
+    // Running outside Cloudflare Workers context
+  }
+  return {};
+}
+
+async function getD1(): Promise<D1Database | null> {
+  const env = await getRuntimeEnv();
+  return env.DB ?? null;
+}
+
+function getLocalDatabasePath(): string {
   const configured = process.env.DATABASE_PATH?.trim();
   if (configured) {
     return path.isAbsolute(configured)
@@ -48,15 +76,22 @@ function getDatabasePath(): string {
   return path.join(process.cwd(), "data", "shivora.db");
 }
 
-function getDb(): DatabaseSync {
+async function getLocalSqlite(): Promise<SqliteDb> {
   if (globalForDb.__shivoraDb) {
     return globalForDb.__shivoraDb;
   }
 
-  const dbPath = getDatabasePath();
+  const dbPath = getLocalDatabasePath();
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
-  const db = new DatabaseSync(dbPath);
+  const sqliteSpec = "node:" + "sqlite";
+  const sqliteModule = (await import(
+    /* webpackIgnore: true */ sqliteSpec
+  )) as {
+    DatabaseSync: new (location: string) => SqliteDb;
+  };
+
+  const db = new sqliteModule.DatabaseSync(dbPath);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA busy_timeout = 5000;");
 
@@ -89,9 +124,15 @@ function getDb(): DatabaseSync {
   return db;
 }
 
-export function hashClientIp(ip: string): string {
-  const salt = process.env.ADMIN_API_KEY || "shivora-rate-limit";
-  return crypto.createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 24);
+export async function hashClientIp(ip: string): Promise<string> {
+  const env = await getRuntimeEnv();
+  const salt =
+    env.ADMIN_API_KEY || process.env.ADMIN_API_KEY || "shivora-rate-limit";
+  return crypto
+    .createHash("sha256")
+    .update(`${salt}:${ip}`)
+    .digest("hex")
+    .slice(0, 24);
 }
 
 function generateReferenceId(): string {
@@ -100,28 +141,39 @@ function generateReferenceId(): string {
   return `SHV-${datePart}-${randomPart}`;
 }
 
-export function countRecentSubmissionsByIpHash(
+export async function countRecentSubmissionsByIpHash(
   ipHash: string,
   windowMs: number
-): number {
-  const db = getDb();
+): Promise<number> {
   const cutoffIso = new Date(Date.now() - windowMs).toISOString();
-  const stmt = db.prepare(
-    "SELECT COUNT(*) as total FROM project_inquiries WHERE ip_hash = ? AND created_at >= ?"
-  );
-  const row = stmt.get(ipHash, cutoffIso) as { total: number } | undefined;
-  return row?.total ?? 0;
+  const d1 = await getD1();
+
+  if (d1) {
+    const row = await d1
+      .prepare(
+        "SELECT COUNT(*) as total FROM project_inquiries WHERE ip_hash = ? AND created_at >= ?"
+      )
+      .bind(ipHash, cutoffIso)
+      .first<{ total: number }>();
+    return Number(row?.total ?? 0);
+  }
+
+  const db = await getLocalSqlite();
+  const row = db
+    .prepare(
+      "SELECT COUNT(*) as total FROM project_inquiries WHERE ip_hash = ? AND created_at >= ?"
+    )
+    .get(ipHash, cutoffIso) as { total: number } | undefined;
+  return Number(row?.total ?? 0);
 }
 
-export function insertProjectInquiry(data: NewInquiryData): {
+export async function insertProjectInquiry(data: NewInquiryData): Promise<{
   referenceId: string;
   createdAt: string;
-} {
-  const db = getDb();
+}> {
   const referenceId = generateReferenceId();
   const createdAt = new Date().toISOString();
-
-  const stmt = db.prepare(`
+  const sql = `
     INSERT INTO project_inquiries (
       id,
       full_name,
@@ -138,9 +190,9 @@ export function insertProjectInquiry(data: NewInquiryData): {
       status,
       created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'received', ?)
-  `);
+  `;
 
-  stmt.run(
+  const params = [
     referenceId,
     data.fullName,
     data.businessName,
@@ -153,16 +205,28 @@ export function insertProjectInquiry(data: NewInquiryData): {
     data.approximateBudget || null,
     data.referenceWebsite || null,
     data.ipHash,
-    createdAt
-  );
+    createdAt,
+  ];
 
+  const d1 = await getD1();
+  if (d1) {
+    await d1
+      .prepare(sql)
+      .bind(...params)
+      .run();
+    return { referenceId, createdAt };
+  }
+
+  const db = await getLocalSqlite();
+  db.prepare(sql).run(...params);
   return { referenceId, createdAt };
 }
 
-export function listProjectInquiries(limit = 50): StoredInquiryRecord[] {
-  const db = getDb();
+export async function listProjectInquiries(
+  limit = 50
+): Promise<StoredInquiryRecord[]> {
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 200);
-  const stmt = db.prepare(`
+  const sql = `
     SELECT
       id,
       full_name,
@@ -181,12 +245,32 @@ export function listProjectInquiries(limit = 50): StoredInquiryRecord[] {
     FROM project_inquiries
     ORDER BY created_at DESC
     LIMIT ?
-  `);
-  return stmt.all(safeLimit) as unknown as StoredInquiryRecord[];
+  `;
+
+  const d1 = await getD1();
+  if (d1) {
+    const result = await d1
+      .prepare(sql)
+      .bind(safeLimit)
+      .all<StoredInquiryRecord>();
+    return result.results ?? [];
+  }
+
+  const db = await getLocalSqlite();
+  return db.prepare(sql).all(safeLimit) as StoredInquiryRecord[];
 }
 
-export function checkDatabaseHealth(): boolean {
-  const db = getDb();
+export async function checkDatabaseHealth(): Promise<{
+  ok: boolean;
+  engine: "d1" | "sqlite";
+}> {
+  const d1 = await getD1();
+  if (d1) {
+    const row = await d1.prepare("SELECT 1 as ok").first<{ ok: number }>();
+    return { ok: row?.ok === 1, engine: "d1" };
+  }
+
+  const db = await getLocalSqlite();
   const row = db.prepare("SELECT 1 as ok").get() as { ok: number } | undefined;
-  return row?.ok === 1;
+  return { ok: row?.ok === 1, engine: "sqlite" };
 }

@@ -3,10 +3,10 @@ import { checkDatabaseHealth } from "@/lib/db";
 
 export async function GET() {
   try {
-    const dbOk = checkDatabaseHealth();
-    if (!dbOk) {
+    const { ok, engine } = await checkDatabaseHealth();
+    if (!ok) {
       return NextResponse.json(
-        { status: "degraded", database: "unreachable" },
+        { status: "degraded", database: "unreachable", engine },
         { status: 503 }
       );
     }
@@ -14,6 +14,7 @@ export async function GET() {
       status: "ok",
       service: "shivora-technologies",
       database: "connected",
+      engine,
       timestamp: new Date().toISOString(),
     });
   } catch {

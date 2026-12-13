@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   countRecentSubmissionsByIpHash,
+  getRuntimeEnv,
   hashClientIp,
   insertProjectInquiry,
   listProjectInquiries,
@@ -11,6 +12,10 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_SUBMISSIONS_PER_WINDOW = 5;
 
 function getClientIp(request: NextRequest): string {
+  const cfIp = request.headers.get("cf-connecting-ip");
+  if (cfIp) {
+    return cfIp.trim();
+  }
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0].trim();
@@ -49,7 +54,6 @@ export async function POST(request: NextRequest) {
       body as Record<string, unknown>
     );
 
-    // Honeypot anti-spam check
     if (sanitized.companyWebsiteConfirm) {
       return NextResponse.json(
         { ok: false, error: "Automated submission rejected." },
@@ -57,7 +61,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Timing anti-spam check (when sent by browser form)
     if (
       typeof sanitized.formStartedAt === "number" &&
       sanitized.formStartedAt > 0 &&
@@ -84,8 +87,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const ipHash = hashClientIp(getClientIp(request));
-    const recentCount = countRecentSubmissionsByIpHash(
+    const ipHash = await hashClientIp(getClientIp(request));
+    const recentCount = await countRecentSubmissionsByIpHash(
       ipHash,
       RATE_LIMIT_WINDOW_MS
     );
@@ -101,7 +104,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { referenceId, createdAt } = insertProjectInquiry({
+    const { referenceId, createdAt } = await insertProjectInquiry({
       fullName: sanitized.fullName,
       businessName: sanitized.businessName,
       email: sanitized.email,
@@ -115,8 +118,13 @@ export async function POST(request: NextRequest) {
       ipHash,
     });
 
-    // Optional server-side webhook notification (non-fatal if unconfigured or unreachable)
-    const webhookUrl = process.env.INQUIRY_WEBHOOK_URL?.trim();
+    const runtimeEnv = await getRuntimeEnv();
+    const webhookUrl = (
+      runtimeEnv.INQUIRY_WEBHOOK_URL ||
+      process.env.INQUIRY_WEBHOOK_URL ||
+      ""
+    ).trim();
+
     if (webhookUrl) {
       try {
         await fetch(webhookUrl, {
@@ -134,7 +142,7 @@ export async function POST(request: NextRequest) {
           signal: AbortSignal.timeout(3000),
         });
       } catch {
-        // Inquiry is already safely persisted in SQLite.
+        // Inquiry is already persisted.
       }
     }
 
@@ -162,7 +170,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const adminKey = process.env.ADMIN_API_KEY?.trim();
+  const runtimeEnv = await getRuntimeEnv();
+  const adminKey = (
+    runtimeEnv.ADMIN_API_KEY ||
+    process.env.ADMIN_API_KEY ||
+    ""
+  ).trim();
   const providedKey = request.headers.get("x-admin-key")?.trim();
 
   if (!adminKey || !providedKey || providedKey !== adminKey) {
@@ -173,6 +186,6 @@ export async function GET(request: NextRequest) {
   }
 
   const limitParam = Number(request.nextUrl.searchParams.get("limit") || "50");
-  const records = listProjectInquiries(limitParam);
+  const records = await listProjectInquiries(limitParam);
   return NextResponse.json({ ok: true, count: records.length, records });
 }

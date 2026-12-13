@@ -114,6 +114,8 @@ See [`.env.example`](.env.example):
 
 ## Verification & Deployment
 
+### Node.js / Standard Server
+
 ```bash
 # Type check
 npx tsc --noEmit
@@ -128,4 +130,24 @@ npm run build
 npm run start
 ```
 
-For production hosting (e.g. Node.js server, Railway, Render, Fly.io, or VPS behind Nginx/Caddy), mount a persistent volume for `DATABASE_PATH` (such as `/var/data/shivora.db`) so SQLite inquiry records persist across redeployments.
+### Cloudflare Workers & D1 Deployment
+
+This project is configured for **Cloudflare Workers** via `@opennextjs/cloudflare` and **Cloudflare D1** (`wrangler.jsonc`, `open-next.config.ts`, `migrations/0001_create_project_inquiries.sql`):
+
+```bash
+# 1. Apply D1 schema migrations (remote)
+npx wrangler d1 migrations apply shivora-technologies-db --remote
+
+# 2. Set optional Worker secrets (recommended for admin retrieval)
+npx wrangler secret put ADMIN_API_KEY
+npx wrangler secret put INQUIRY_WEBHOOK_URL
+
+# 3. Build Cloudflare Worker bundle
+npm run cf:build
+
+# 4. Deploy to Cloudflare Workers
+npm run cf:deploy
+# Note: On Windows if Application Control blocks local workerd.exe during OpenNext cache setup,
+# run with OPEN_NEXT_DEPLOY=true:
+# $env:OPEN_NEXT_DEPLOY="true"; npx wrangler deploy
+```
