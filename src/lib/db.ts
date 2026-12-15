@@ -47,7 +47,38 @@ interface SqliteDb {
 
 const globalForDb = globalThis as unknown as {
   __shivoraDb?: SqliteDb;
+  __shivoraD1Ready?: boolean;
 };
+
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS project_inquiries (
+    id TEXT PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    business_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    business_type TEXT NOT NULL,
+    required_service TEXT NOT NULL,
+    project_description TEXT NOT NULL,
+    expected_timeline TEXT NOT NULL,
+    approximate_budget TEXT,
+    reference_website TEXT,
+    ip_hash TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'received',
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_inquiries_created_at
+    ON project_inquiries (created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_inquiries_ip_hash_created
+    ON project_inquiries (ip_hash, created_at DESC)`,
+];
+
+export class DatabaseNotConfiguredError extends Error {
+  constructor(message = "Cloudflare D1 binding 'DB' is not configured on this Worker.") {
+    super(message);
+    this.name = "DatabaseNotConfiguredError";
+  }
+}
 
 export async function getRuntimeEnv(): Promise<CloudflareEnv> {
   try {
@@ -61,9 +92,31 @@ export async function getRuntimeEnv(): Promise<CloudflareEnv> {
   return {};
 }
 
+async function isInsideCloudflareWorker(): Promise<boolean> {
+  try {
+    const ctx = await getCloudflareContext({ async: true });
+    if (ctx && ctx.env) return true;
+  } catch {
+    // Not in Cloudflare Workers context
+  }
+  return (
+    typeof navigator !== "undefined" &&
+    navigator.userAgent === "Cloudflare-Workers"
+  );
+}
+
 async function getD1(): Promise<D1Database | null> {
   const env = await getRuntimeEnv();
-  return env.DB ?? null;
+  if (!env.DB) return null;
+
+  if (!globalForDb.__shivoraD1Ready) {
+    for (const sql of SCHEMA_STATEMENTS) {
+      await env.DB.prepare(sql).run();
+    }
+    globalForDb.__shivoraD1Ready = true;
+  }
+
+  return env.DB;
 }
 
 function getLocalDatabasePath(): string {
@@ -77,6 +130,10 @@ function getLocalDatabasePath(): string {
 }
 
 async function getLocalSqlite(): Promise<SqliteDb> {
+  if (await isInsideCloudflareWorker()) {
+    throw new DatabaseNotConfiguredError();
+  }
+
   if (globalForDb.__shivoraDb) {
     return globalForDb.__shivoraDb;
   }
@@ -95,30 +152,9 @@ async function getLocalSqlite(): Promise<SqliteDb> {
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA busy_timeout = 5000;");
 
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS project_inquiries (
-      id TEXT PRIMARY KEY,
-      full_name TEXT NOT NULL,
-      business_name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      business_type TEXT NOT NULL,
-      required_service TEXT NOT NULL,
-      project_description TEXT NOT NULL,
-      expected_timeline TEXT NOT NULL,
-      approximate_budget TEXT,
-      reference_website TEXT,
-      ip_hash TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'received',
-      created_at TEXT NOT NULL
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_inquiries_created_at
-      ON project_inquiries (created_at DESC);
-
-    CREATE INDEX IF NOT EXISTS idx_inquiries_ip_hash_created
-      ON project_inquiries (ip_hash, created_at DESC);
-  `);
+  for (const sql of SCHEMA_STATEMENTS) {
+    db.exec(sql);
+  }
 
   globalForDb.__shivoraDb = db;
   return db;
@@ -262,12 +298,16 @@ export async function listProjectInquiries(
 
 export async function checkDatabaseHealth(): Promise<{
   ok: boolean;
-  engine: "d1" | "sqlite";
+  engine: "d1" | "sqlite" | "d1-unbound";
 }> {
   const d1 = await getD1();
   if (d1) {
     const row = await d1.prepare("SELECT 1 as ok").first<{ ok: number }>();
     return { ok: row?.ok === 1, engine: "d1" };
+  }
+
+  if (await isInsideCloudflareWorker()) {
+    return { ok: false, engine: "d1-unbound" };
   }
 
   const db = await getLocalSqlite();

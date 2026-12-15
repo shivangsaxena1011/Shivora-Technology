@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "shivora-technologies",
+  "name": "shivora",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -8,12 +8,27 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "shivora-technologies-db",
-      "database_id": "73556fbd-3c80-4a38-bb0b-0072864b38d2",
-      "migrations_dir": "migrations"
+  // To enable D1 inquiry persistence on this Cloudflare account, create a D1 database
+  // in your Cloudflare Dashboard (Workers & Pages -> D1 SQL Database) and uncomment:
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "shivora-db",
+  //     "database_id": "<YOUR_D1_DATABASE_ID>",
+  //     "migrations_dir": "migrations"
+  //   }
+  // ],
+  "env": {
+    "personal": {
+      "name": "shivora-technologies",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "shivora-technologies-db",
+          "database_id": "73556fbd-3c80-4a38-bb0b-0072864b38d2",
+          "migrations_dir": "migrations"
+        }
+      ]
     }
-  ]
+  }
 }

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
+  DatabaseNotConfiguredError,
   countRecentSubmissionsByIpHash,
   getRuntimeEnv,
   hashClientIp,
@@ -168,6 +169,16 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (err) {
+    if (err instanceof DatabaseNotConfiguredError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Project inquiry storage is not connected yet. Please configure the Cloudflare D1 'DB' binding.",
+        },
+        { status: 503 }
+      );
+    }
     console.error("Error saving project inquiry:", err);
     return NextResponse.json(
       {
