@@ -36,11 +36,11 @@ const CORE_VERTEX_SHADER = /* glsl */ `
 
   void main() {
     vNormal = normalize(normalMatrix * normal);
-    float wave = sin(position.x * 4.5 + uTime * 2.1) *
-                 cos(position.y * 4.5 - uTime * 1.7) *
-                 sin(position.z * 4.5 + uTime * 1.4);
+    float wave = sin(position.x * 5.0 + uTime * 2.2) *
+                 cos(position.y * 5.0 - uTime * 1.8) *
+                 sin(position.z * 5.0 + uTime * 1.5);
     vNoise = wave;
-    vec3 displaced = position + normal * (wave * 0.045 * uIntensity);
+    vec3 displaced = position + normal * (wave * 0.036 * uIntensity);
     vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
     vViewPosition = -mvPosition.xyz;
     gl_Position = projectionMatrix * mvPosition;
@@ -58,25 +58,188 @@ const CORE_FRAGMENT_SHADER = /* glsl */ `
 
   void main() {
     vec3 viewDir = normalize(vViewPosition);
-    float fresnel = pow(1.0 - max(dot(normalize(vNormal), viewDir), 0.0), 2.2);
-    float pulse = 0.5 + 0.5 * sin(uTime * 2.2 + vNoise * 5.0);
+    float fresnel = pow(1.0 - max(dot(normalize(vNormal), viewDir), 0.0), 2.1);
+    float pulse = 0.5 + 0.5 * sin(uTime * 2.4 + vNoise * 5.0);
     vec3 baseColor = mix(uColorA, uColorB, pulse);
     vec3 rimColor = mix(uColorB, vec3(1.0, 0.96, 1.0), 0.45);
-    vec3 finalColor = mix(baseColor, rimColor, fresnel) * (1.15 + fresnel * 1.1) * uIntensity;
+    vec3 finalColor = mix(baseColor, rimColor, fresnel) * (1.1 + fresnel * 1.15) * uIntensity;
     gl_FragColor = vec4(finalColor, 0.96);
   }
 `;
 
-function ShaderEnergyCore({
-  accentHex,
-  boosted,
+/**
+ * Layer 1 (Top): Floating Web Interface & Live Analytics Dashboard Plane
+ */
+function WebInterfaceLayer({
+  active,
+  hovered,
+  onSelect,
+  onHover,
 }: {
-  accentHex: string;
-  boosted: boolean;
+  active: boolean;
+  hovered: boolean;
+  onSelect: () => void;
+  onHover: (state: boolean) => void;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const barRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const emphasized = active || hovered;
+
+  const bars = useMemo(
+    () => [
+      { x: -0.05, baseH: 0.24, color: "#A855F7", phase: 0.0 },
+      { x: 0.16, baseH: 0.42, color: "#C084FC", phase: 0.9 },
+      { x: 0.37, baseH: 0.31, color: "#F472B6", phase: 1.7 },
+      { x: 0.58, baseH: 0.54, color: "#38BDF8", phase: 2.4 },
+    ],
+    []
+  );
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime();
+    if (groupRef.current) {
+      const targetY = 0.92 + (emphasized ? 0.1 : 0) + Math.sin(t * 1.15) * 0.035;
+      groupRef.current.position.y = THREE.MathUtils.lerp(
+        groupRef.current.position.y,
+        targetY,
+        0.1
+      );
+    }
+
+    for (let i = 0; i < bars.length; i++) {
+      const mesh = barRefs.current[i];
+      if (!mesh) continue;
+      const spec = bars[i];
+      const wave = 1 + Math.sin(t * 1.9 + spec.phase) * 0.14;
+      const boost = emphasized ? 1.18 : 0.88;
+      const scaleY = wave * boost;
+      mesh.scale.y = THREE.MathUtils.lerp(mesh.scale.y, scaleY, 0.12);
+      mesh.position.y = -0.28 + (spec.baseH * mesh.scale.y) / 2;
+    }
+  });
+
+  return (
+    <group
+      ref={groupRef}
+      position={[-0.08, 0.92, 0.22]}
+      rotation={[0.1, -0.22, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        onHover(true);
+      }}
+      onPointerOut={() => onHover(false)}
+    >
+      {/* Frosted glass web viewport frame */}
+      <RoundedBox args={[1.95, 1.05, 0.06]} radius={0.04} smoothness={2}>
+        <meshStandardMaterial
+          color={emphasized ? "#1C1036" : "#120A24"}
+          metalness={0.62}
+          roughness={0.2}
+          transparent
+          opacity={0.9}
+          envMapIntensity={1.6}
+        />
+      </RoundedBox>
+
+      {/* Luminous top edge highlight */}
+      <mesh position={[0, 0.525, 0]}>
+        <boxGeometry args={[1.85, 0.016, 0.07]} />
+        <meshStandardMaterial
+          color="#A855F7"
+          emissive="#A855F7"
+          emissiveIntensity={emphasized ? 2.2 : 0.85}
+        />
+      </mesh>
+
+      {/* Browser / Portal Header Strip */}
+      <mesh position={[0, 0.36, 0.036]}>
+        <boxGeometry args={[1.72, 0.1, 0.012]} />
+        <meshStandardMaterial color="#1F123A" metalness={0.5} roughness={0.3} />
+      </mesh>
+
+      {/* 3 Header window control dots */}
+      {[-0.76, -0.68, -0.6].map((xPos, idx) => (
+        <mesh key={xPos} position={[xPos, 0.36, 0.046]}>
+          <sphereGeometry args={[0.02, 12, 12]} />
+          <meshStandardMaterial
+            color={idx === 0 ? "#F472B6" : idx === 1 ? "#A855F7" : "#38BDF8"}
+            emissive={idx === 0 ? "#F472B6" : idx === 1 ? "#A855F7" : "#38BDF8"}
+            emissiveIntensity={emphasized ? 1.8 : 0.9}
+          />
+        </mesh>
+      ))}
+
+      {/* Left UI layout skeleton blocks (Navigation / Cards) */}
+      <mesh position={[-0.56, 0.11, 0.038]}>
+        <boxGeometry args={[0.52, 0.24, 0.014]} />
+        <meshStandardMaterial
+          color="#26174A"
+          emissive="#A855F7"
+          emissiveIntensity={emphasized ? 0.55 : 0.2}
+        />
+      </mesh>
+      <mesh position={[-0.56, -0.18, 0.038]}>
+        <boxGeometry args={[0.52, 0.22, 0.014]} />
+        <meshStandardMaterial color="#1D1138" metalness={0.4} roughness={0.3} />
+      </mesh>
+
+      {/* Right Analytics Dashboard Card Backdrop */}
+      <mesh position={[0.31, -0.02, 0.035]}>
+        <boxGeometry args={[1.05, 0.58, 0.01]} />
+        <meshStandardMaterial color="#170E2E" metalness={0.45} roughness={0.35} />
+      </mesh>
+
+      {/* Live 3D Chart Bars */}
+      {bars.map((bar, idx) => (
+        <mesh
+          key={bar.x}
+          ref={(el) => {
+            barRefs.current[idx] = el;
+          }}
+          position={[bar.x, -0.28 + bar.baseH / 2, 0.055]}
+        >
+          <boxGeometry args={[0.12, bar.baseH, 0.035]} />
+          <meshStandardMaterial
+            color={bar.color}
+            emissive={bar.color}
+            emissiveIntensity={emphasized ? 1.7 : 0.75}
+            metalness={0.35}
+            roughness={0.2}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * Layer 2 (Center): AI Workflow & Automation Core with 3 Orbiting Pipeline Nodes
+ */
+function AiWorkflowCoreLayer({
+  active,
+  hovered,
+  activeAccent,
+  onSelect,
+  onHover,
+}: {
+  active: boolean;
+  hovered: boolean;
+  activeAccent: string;
+  onSelect: () => void;
+  onHover: (state: boolean) => void;
 }) {
   const matRef = useRef<THREE.ShaderMaterial>(null);
+  const coreGroupRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const nodeRefs = useRef<Array<THREE.Group | null>>([]);
+  const emphasized = active || hovered;
+
   const colorA = useMemo(() => new THREE.Color("#A855F7"), []);
-  const colorB = useMemo(() => new THREE.Color(accentHex), [accentHex]);
+  const colorB = useMemo(() => new THREE.Color(activeAccent), [activeAccent]);
 
   const uniforms = useMemo(
     () => ({
@@ -88,352 +251,277 @@ function ShaderEnergyCore({
     []
   );
 
-  useFrame((state) => {
-    if (!matRef.current) return;
-    matRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
-    matRef.current.uniforms.uColorA.value.lerp(colorA, 0.08);
-    matRef.current.uniforms.uColorB.value.lerp(colorB, 0.08);
-    matRef.current.uniforms.uIntensity.value = THREE.MathUtils.lerp(
-      matRef.current.uniforms.uIntensity.value,
-      boosted ? 1.45 : 1.05,
-      0.08
-    );
-  });
-
-  return (
-    <mesh>
-      <icosahedronGeometry args={[0.56, 2]} />
-      <shaderMaterial
-        ref={matRef}
-        vertexShader={CORE_VERTEX_SHADER}
-        fragmentShader={CORE_FRAGMENT_SHADER}
-        uniforms={uniforms}
-        transparent
-      />
-    </mesh>
-  );
-}
-
-interface VoxelSpec {
-  id: string;
-  basePos: [number, number, number];
-  phase: number;
-  hasAccent: boolean;
-  accentColor: string;
-}
-
-function KineticMonolith({
-  expanded,
-  scrollProgress,
-  activeAccent,
-}: {
-  expanded: boolean;
-  scrollProgress: number;
-  activeAccent: string;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const voxelRefs = useRef<Array<THREE.Group | null>>([]);
-
-  const voxels = useMemo<VoxelSpec[]>(() => {
-    const items: VoxelSpec[] = [];
-    const coords = [-0.42, 0, 0.42];
-    let idx = 0;
-    for (const x of coords) {
-      for (const y of coords) {
-        for (const z of coords) {
-          // Leave the exact center hollow so the GLSL core glows through fissures
-          if (x === 0 && y === 0 && z === 0) continue;
-          const isCorner =
-            Math.abs(x) > 0 && Math.abs(y) > 0 && Math.abs(z) > 0;
-          items.push({
-            id: `${x}-${y}-${z}`,
-            basePos: [x, y, z],
-            phase: idx * 0.37,
-            hasAccent: isCorner || idx % 5 === 0,
-            accentColor: idx % 2 === 0 ? "#A855F7" : "#F472B6",
-          });
-          idx++;
-        }
-      }
-    }
-    return items;
-  }, []);
-
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.22;
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(
-        groupRef.current.rotation.x,
-        Math.sin(t * 0.45) * 0.08,
-        0.05
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = t;
+      matRef.current.uniforms.uColorA.value.lerp(colorA, 0.08);
+      matRef.current.uniforms.uColorB.value.lerp(colorB, 0.08);
+      matRef.current.uniforms.uIntensity.value = THREE.MathUtils.lerp(
+        matRef.current.uniforms.uIntensity.value,
+        emphasized ? 1.45 : 1.0,
+        0.08
       );
     }
 
-    const baseSpread = 1.06 + (expanded ? 0.26 : 0) + scrollProgress * 0.28;
-    for (let i = 0; i < voxels.length; i++) {
-      const ref = voxelRefs.current[i];
-      if (!ref) continue;
-      const spec = voxels[i];
-      const wave = Math.sin(t * 1.45 + spec.phase) * 0.075;
-      const factor = baseSpread + wave;
-      ref.position.set(
-        spec.basePos[0] * factor,
-        spec.basePos[1] * factor,
-        spec.basePos[2] * factor
+    if (coreGroupRef.current) {
+      coreGroupRef.current.rotation.y += delta * (emphasized ? 0.5 : 0.25);
+    }
+
+    if (ringRef.current) {
+      ringRef.current.rotation.z += delta * (emphasized ? 0.55 : 0.28);
+    }
+
+    const orbitRadius = emphasized ? 1.24 : 1.12;
+    const speed = emphasized ? 0.95 : 0.55;
+    for (let i = 0; i < 3; i++) {
+      const node = nodeRefs.current[i];
+      if (!node) continue;
+      const theta = t * speed + (i * Math.PI * 2) / 3;
+      node.position.set(
+        Math.cos(theta) * orbitRadius,
+        Math.sin(theta * 2) * 0.1,
+        Math.sin(theta) * orbitRadius
       );
-      const s = 1 + (expanded ? 0.04 : 0);
-      ref.scale.setScalar(s);
+      node.rotation.y += delta * 1.2;
     }
   });
 
-  return (
-    <group ref={groupRef} position={[0, 0.72, 0]}>
-      <ShaderEnergyCore accentHex={activeAccent} boosted={expanded} />
+  const nodeColors = ["#A855F7", "#F472B6", "#38BDF8"];
 
-      {voxels.map((spec, index) => (
+  return (
+    <group
+      position={[0, 0.02, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        onHover(true);
+      }}
+      onPointerOut={() => onHover(false)}
+    >
+      {/* Procedural GLSL AI Reasoning Core */}
+      <group ref={coreGroupRef}>
+        <mesh>
+          <icosahedronGeometry args={[0.38, 2]} />
+          <shaderMaterial
+            ref={matRef}
+            vertexShader={CORE_VERTEX_SHADER}
+            fragmentShader={CORE_FRAGMENT_SHADER}
+            uniforms={uniforms}
+            transparent
+          />
+        </mesh>
+
+        {/* Outer geometric AI cage */}
+        <mesh scale={emphasized ? 1.14 : 1.05}>
+          <octahedronGeometry args={[0.5, 0]} />
+          <meshStandardMaterial
+            color="#F472B6"
+            emissive={emphasized ? "#F472B6" : "#A855F7"}
+            emissiveIntensity={emphasized ? 1.4 : 0.65}
+            wireframe
+            transparent
+            opacity={0.48}
+          />
+        </mesh>
+      </group>
+
+      {/* Tilted Iridescent Automation Orbit Ring */}
+      <mesh ref={ringRef} rotation={[Math.PI / 2.35, -0.24, 0]}>
+        <torusGeometry args={[1.15, 0.028, 20, 84]} />
+        <meshPhysicalMaterial
+          color="#FFFFFF"
+          metalness={0.12}
+          roughness={0.08}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
+          iridescence={1}
+          iridescenceIOR={1.65}
+          envMapIntensity={2.0}
+        />
+      </mesh>
+
+      {/* 3 Orbiting Pipeline Nodes: Capture -> Process -> Deliver */}
+      {nodeColors.map((col, idx) => (
         <group
-          key={spec.id}
+          key={col}
           ref={(el) => {
-            voxelRefs.current[index] = el;
+            nodeRefs.current[idx] = el;
           }}
-          position={spec.basePos}
         >
-          <RoundedBox args={[0.36, 0.36, 0.36]} radius={0.045} smoothness={2}>
+          <mesh>
+            <octahedronGeometry args={[0.11, 0]} />
             <meshStandardMaterial
-              color="#120B24"
-              metalness={0.86}
+              color="#1A0F2E"
+              emissive={col}
+              emissiveIntensity={emphasized ? 2.1 : 1.1}
+              metalness={0.7}
               roughness={0.2}
-              envMapIntensity={1.75}
             />
-          </RoundedBox>
-          {spec.hasAccent && (
-            <mesh scale={[0.92, 0.92, 0.92]}>
-              <boxGeometry args={[0.34, 0.34, 0.34]} />
-              <meshStandardMaterial
-                color={spec.accentColor}
-                emissive={spec.accentColor}
-                emissiveIntensity={expanded ? 1.3 : 0.75}
-                wireframe
-                transparent
-                opacity={0.45}
-              />
-            </mesh>
-          )}
+          </mesh>
         </group>
       ))}
     </group>
   );
 }
 
-interface RisingCubeSpec {
-  angle: number;
-  radius: number;
-  speed: number;
-  yOffset: number;
-  size: number;
-  color: string;
-}
-
-function RisingMicroVoxels({ isMobile }: { isMobile: boolean }) {
-  const refs = useRef<Array<THREE.Mesh | null>>([]);
-
-  const cubes = useMemo<RisingCubeSpec[]>(() => {
-    const count = isMobile ? 5 : 8;
-    return Array.from({ length: count }, (_, i) => ({
-      angle: (i / count) * Math.PI * 2,
-      radius: 1.15 + (i % 3) * 0.35,
-      speed: 0.35 + (i % 4) * 0.1,
-      yOffset: (i / count) * 2.2,
-      size: 0.09 + (i % 3) * 0.035,
-      color: i % 2 === 0 ? "#A855F7" : "#F472B6",
-    }));
-  }, [isMobile]);
-
-  useFrame((state, delta) => {
-    const t = state.clock.getElapsedTime();
-    for (let i = 0; i < cubes.length; i++) {
-      const mesh = refs.current[i];
-      if (!mesh) continue;
-      const c = cubes[i];
-      const cycle = ((t * c.speed + c.yOffset) % 2.4) / 2.4; // 0 -> 1
-      const y = -0.1 + cycle * 2.45;
-      const theta = c.angle + t * 0.25;
-      mesh.position.set(
-        Math.cos(theta) * c.radius,
-        y,
-        Math.sin(theta) * c.radius
-      );
-      mesh.rotation.x += delta * 0.9;
-      mesh.rotation.y += delta * 0.7;
-      const fadeScale = Math.sin(cycle * Math.PI);
-      mesh.scale.setScalar(Math.max(0.01, fadeScale));
-    }
-  });
-
-  return (
-    <group>
-      {cubes.map((c, idx) => (
-        <mesh
-          key={idx}
-          ref={(el) => {
-            refs.current[idx] = el;
-          }}
-        >
-          <boxGeometry args={[c.size, c.size, c.size]} />
-          <meshStandardMaterial
-            color="#190E30"
-            emissive={c.color}
-            emissiveIntensity={1.4}
-            metalness={0.6}
-            roughness={0.2}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function DeckKeycapModule({
-  position,
-  accentColor,
+/**
+ * Layer 3 (Foundation): Custom Software Modules, CRM/ERP Blocks & API Conduits
+ */
+function SystemFoundationLayer({
   active,
+  hovered,
+  activeAccent,
   onSelect,
-  onHoverChange,
+  onHover,
 }: {
-  position: [number, number, number];
-  accentColor: string;
   active: boolean;
+  hovered: boolean;
+  activeAccent: string;
   onSelect: () => void;
-  onHoverChange: (hovering: boolean) => void;
+  onHover: (state: boolean) => void;
 }) {
-  const capRef = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState(false);
+  const blocksRef = useRef<Array<THREE.Group | null>>([]);
+  const pulseXRef = useRef<THREE.Mesh>(null);
+  const pulseZRef = useRef<THREE.Mesh>(null);
+  const streamRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const emphasized = active || hovered;
 
-  useFrame(() => {
-    if (!capRef.current) return;
-    const targetY = hovered ? -0.035 : active ? -0.02 : 0;
-    capRef.current.position.y = THREE.MathUtils.lerp(
-      capRef.current.position.y,
-      targetY,
-      0.18
-    );
-  });
-
-  return (
-    <group position={position}>
-      {/* Recessed glowing socket */}
-      <mesh position={[0, -0.04, 0]}>
-        <boxGeometry args={[0.58, 0.04, 0.58]} />
-        <meshStandardMaterial
-          color={accentColor}
-          emissive={accentColor}
-          emissiveIntensity={hovered || active ? 1.8 : 0.7}
-        />
-      </mesh>
-
-      {/* Interactive physical beveled keycap */}
-      <group
-        ref={capRef}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHovered(true);
-          onHoverChange(true);
-        }}
-        onPointerOut={() => {
-          setHovered(false);
-          onHoverChange(false);
-        }}
-      >
-        <RoundedBox args={[0.52, 0.16, 0.52]} radius={0.045} smoothness={2}>
-          <meshStandardMaterial
-            color={active ? "#251447" : "#150D2A"}
-            metalness={0.78}
-            roughness={0.18}
-            envMapIntensity={1.8}
-          />
-        </RoundedBox>
-        <mesh position={[0, 0.082, 0]}>
-          <boxGeometry args={[0.28, 0.012, 0.04]} />
-          <meshStandardMaterial
-            color={accentColor}
-            emissive={accentColor}
-            emissiveIntensity={hovered || active ? 2.1 : 1.0}
-          />
-        </mesh>
-      </group>
-    </group>
+  const systemBlocks = useMemo(
+    () => [
+      { pos: [-0.95, 0.22, 0.35] as [number, number, number], size: [0.68, 0.26, 0.54] as [number, number, number], accent: "#38BDF8" },
+      { pos: [0.0, 0.2, 0.72] as [number, number, number], size: [0.76, 0.22, 0.48] as [number, number, number], accent: "#A855F7" },
+      { pos: [0.95, 0.25, 0.32] as [number, number, number], size: [0.68, 0.32, 0.54] as [number, number, number], accent: "#38BDF8" },
+    ],
+    []
   );
-}
-
-function ArchitecturalBase({
-  activeModule,
-  onSelectModule,
-  onHoverModule,
-}: {
-  activeModule: ModuleKey;
-  onSelectModule: (key: ModuleKey) => void;
-  onHoverModule: (key: ModuleKey | null) => void;
-}) {
-  const pulse1Ref = useRef<THREE.Mesh>(null);
-  const pulse2Ref = useRef<THREE.Mesh>(null);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    if (pulse1Ref.current) {
-      pulse1Ref.current.position.x = Math.sin(t * 1.4) * 1.45;
+    for (let i = 0; i < systemBlocks.length; i++) {
+      const grp = blocksRef.current[i];
+      if (!grp) continue;
+      const baseY = systemBlocks[i].pos[1];
+      const targetY = baseY + (emphasized ? 0.08 + Math.sin(t * 2 + i) * 0.02 : 0);
+      grp.position.y = THREE.MathUtils.lerp(grp.position.y, targetY, 0.14);
     }
-    if (pulse2Ref.current) {
-      pulse2Ref.current.position.z = Math.cos(t * 1.4) * 1.45;
+
+    if (pulseXRef.current) {
+      pulseXRef.current.position.x = Math.sin(t * 1.8) * 1.1;
+    }
+    if (pulseZRef.current) {
+      pulseZRef.current.position.z = Math.cos(t * 1.6) * 0.78;
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const packet = streamRefs.current[i];
+      if (!packet) continue;
+      const cycle = ((t * (0.6 + i * 0.12) + i * 0.33) % 1);
+      packet.position.y = -0.62 + cycle * 1.48;
+      const fade = Math.sin(cycle * Math.PI);
+      packet.scale.setScalar(Math.max(0.05, fade));
     }
   });
 
+  const conduitXs = [-0.62, 0, 0.62];
+
   return (
-    <group position={[0, -0.68, 0]}>
-      {/* Main beveled obsidian deck */}
-      <RoundedBox args={[3.4, 0.24, 3.4]} radius={0.09} smoothness={2}>
+    <group
+      position={[0, -0.82, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        onHover(true);
+      }}
+      onPointerOut={() => onHover(false)}
+    >
+      {/* Main architectural obsidian platform */}
+      <RoundedBox args={[3.15, 0.18, 2.3]} radius={0.07} smoothness={2}>
         <meshStandardMaterial
           color="#0F091D"
           metalness={0.86}
-          roughness={0.24}
+          roughness={0.22}
           envMapIntensity={1.5}
         />
       </RoundedBox>
 
-      {/* Glowing perimeter trim */}
-      <mesh position={[0, -0.03, 0]}>
-        <boxGeometry args={[3.44, 0.025, 3.44]} />
+      {/* Active perimeter rim */}
+      <mesh position={[0, -0.02, 0]}>
+        <boxGeometry args={[3.19, 0.022, 2.34]} />
         <meshStandardMaterial
-          color="#A855F7"
-          emissive="#A855F7"
-          emissiveIntensity={0.65}
+          color={activeAccent}
+          emissive={activeAccent}
+          emissiveIntensity={emphasized ? 1.35 : 0.6}
           transparent
-          opacity={0.7}
+          opacity={0.78}
         />
       </mesh>
 
-      {/* Recessed center pedestal ring */}
-      <mesh position={[0, 0.125, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.92, 1.04, 48]} />
+      {/* Center connection ring beneath AI core */}
+      <mesh position={[0, 0.095, -0.1]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.62, 0.72, 48]} />
         <meshStandardMaterial
-          color={MODULE_ACCENTS[activeModule]}
-          emissive={MODULE_ACCENTS[activeModule]}
-          emissiveIntensity={1.1}
+          color={activeAccent}
+          emissive={activeAccent}
+          emissiveIntensity={emphasized ? 1.5 : 0.85}
           side={THREE.DoubleSide}
         />
       </mesh>
 
-      {/* Light-rail tracks + traveling data pulses */}
-      <mesh position={[0, 0.122, 1.42]}>
-        <boxGeometry args={[3.0, 0.012, 0.025]} />
+      {/* 3 Modular Software System Blocks (CRM, API Bridge, Database/ERP) */}
+      {systemBlocks.map((block, idx) => (
+        <group
+          key={idx}
+          ref={(el) => {
+            blocksRef.current[idx] = el;
+          }}
+          position={block.pos}
+        >
+          <RoundedBox args={block.size} radius={0.04} smoothness={2}>
+            <meshStandardMaterial
+              color={emphasized ? "#1D113A" : "#150D2A"}
+              metalness={0.8}
+              roughness={0.18}
+              envMapIntensity={1.7}
+            />
+          </RoundedBox>
+          <mesh position={[0, block.size[1] / 2 + 0.008, 0]}>
+            <boxGeometry args={[block.size[0] * 0.65, 0.016, 0.05]} />
+            <meshStandardMaterial
+              color={block.accent}
+              emissive={block.accent}
+              emissiveIntensity={emphasized ? 2.2 : 0.9}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Horizontal API circuit tracks & traveling signals */}
+      <mesh position={[0, 0.096, 1.02]}>
+        <boxGeometry args={[2.5, 0.012, 0.024]} />
         <meshStandardMaterial color="#2D1B54" />
       </mesh>
-      <mesh ref={pulse1Ref} position={[0, 0.132, 1.42]}>
-        <boxGeometry args={[0.35, 0.018, 0.035]} />
+      <mesh ref={pulseXRef} position={[0, 0.105, 1.02]}>
+        <boxGeometry args={[0.3, 0.016, 0.032]} />
+        <meshStandardMaterial
+          color="#38BDF8"
+          emissive="#38BDF8"
+          emissiveIntensity={2.0}
+        />
+      </mesh>
+
+      <mesh position={[1.38, 0.096, 0]}>
+        <boxGeometry args={[0.024, 0.012, 1.8]} />
+        <meshStandardMaterial color="#2D1B54" />
+      </mesh>
+      <mesh ref={pulseZRef} position={[1.38, 0.105, 0]}>
+        <boxGeometry args={[0.032, 0.016, 0.28]} />
         <meshStandardMaterial
           color="#F472B6"
           emissive="#F472B6"
@@ -441,58 +529,49 @@ function ArchitecturalBase({
         />
       </mesh>
 
-      <mesh position={[1.42, 0.122, 0]}>
-        <boxGeometry args={[0.025, 0.012, 3.0]} />
-        <meshStandardMaterial color="#2D1B54" />
-      </mesh>
-      <mesh ref={pulse2Ref} position={[1.42, 0.132, 0]}>
-        <boxGeometry args={[0.035, 0.018, 0.35]} />
-        <meshStandardMaterial
-          color="#A855F7"
-          emissive="#A855F7"
-          emissiveIntensity={2.0}
-        />
-      </mesh>
-
-      {/* 3 Interactive 3D Keycap Modules */}
-      <DeckKeycapModule
-        position={[-0.95, 0.2, 1.05]}
-        accentColor={MODULE_ACCENTS.WEB}
-        active={activeModule === "WEB"}
-        onSelect={() => onSelectModule("WEB")}
-        onHoverChange={(h) => onHoverModule(h ? "WEB" : null)}
-      />
-      <DeckKeycapModule
-        position={[0.0, 0.2, 1.22]}
-        accentColor={MODULE_ACCENTS.AI}
-        active={activeModule === "AI"}
-        onSelect={() => onSelectModule("AI")}
-        onHoverChange={(h) => onHoverModule(h ? "AI" : null)}
-      />
-      <DeckKeycapModule
-        position={[0.95, 0.2, 1.05]}
-        accentColor={MODULE_ACCENTS.SYSTEMS}
-        active={activeModule === "SYSTEMS"}
-        onSelect={() => onSelectModule("SYSTEMS")}
-        onHoverChange={(h) => onHoverModule(h ? "SYSTEMS" : null)}
-      />
+      {/* Vertical API Conduit Pillars linking Systems -> AI Core -> Web UI */}
+      {conduitXs.map((xPos, idx) => (
+        <group key={xPos} position={[xPos, 0.82, -0.32]}>
+          <mesh>
+            <cylinderGeometry args={[0.012, 0.012, 1.48, 8]} />
+            <meshStandardMaterial
+              color="#38BDF8"
+              emissive="#A855F7"
+              emissiveIntensity={emphasized ? 1.1 : 0.45}
+              transparent
+              opacity={0.42}
+            />
+          </mesh>
+          <mesh
+            ref={(el) => {
+              streamRefs.current[idx] = el;
+            }}
+            position={[0, 0, 0]}
+          >
+            <boxGeometry args={[0.045, 0.09, 0.045]} />
+            <meshStandardMaterial
+              color="#38BDF8"
+              emissive="#38BDF8"
+              emissiveIntensity={2.2}
+            />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
 
-function NexusEngineRig({
+function BusinessEngineRig({
   isMobile,
   scrollProgress,
-  activeModule: selectedModule,
+  activeModule,
   onSelectModule,
 }: Omit<SparkCoreSceneProps, "isInView">) {
   const rigRef = useRef<THREE.Group>(null);
-  const glassRingRef = useRef<THREE.Mesh>(null);
-  const [monolithHovered, setMonolithHovered] = useState(false);
   const [hoveredModule, setHoveredModule] = useState<ModuleKey | null>(null);
 
-  const activeModule = hoveredModule ?? selectedModule;
-  const activeAccent = MODULE_ACCENTS[activeModule];
+  const effectiveModule = hoveredModule ?? activeModule;
+  const activeAccent = MODULE_ACCENTS[effectiveModule];
 
   useEffect(() => {
     document.body.style.cursor = hoveredModule !== null ? "pointer" : "auto";
@@ -501,13 +580,13 @@ function NexusEngineRig({
     };
   }, [hoveredModule]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     const px = state.pointer.x;
     const py = state.pointer.y;
 
     if (rigRef.current) {
-      const targetRotY = px * 0.22 + scrollProgress * 0.4;
-      const targetRotX = -py * 0.12 + scrollProgress * 0.14;
+      const targetRotY = px * 0.2 + scrollProgress * 0.36;
+      const targetRotX = -py * 0.1 + scrollProgress * 0.12;
       rigRef.current.rotation.y = THREE.MathUtils.lerp(
         rigRef.current.rotation.y,
         targetRotY,
@@ -520,64 +599,45 @@ function NexusEngineRig({
       );
       rigRef.current.position.y = THREE.MathUtils.lerp(
         rigRef.current.position.y,
-        -0.1 - scrollProgress * 0.35,
+        -0.14 - scrollProgress * 0.25,
         0.06
       );
-    }
-
-    if (glassRingRef.current) {
-      glassRingRef.current.rotation.z += delta * 0.28;
     }
   });
 
   return (
-    <group
-      ref={rigRef}
-      scale={isMobile ? 0.7 : 0.94}
-      onPointerOver={() => setMonolithHovered(true)}
-      onPointerOut={() => setMonolithHovered(false)}
-    >
-      <Float speed={1.35} rotationIntensity={0.08} floatIntensity={0.18}>
-        <KineticMonolith
-          expanded={monolithHovered || hoveredModule !== null}
-          scrollProgress={scrollProgress}
-          activeAccent={activeAccent}
+    <group ref={rigRef} scale={isMobile ? 0.84 : 0.96} position={[0, -0.14, 0]}>
+      <Float speed={1.25} rotationIntensity={0.05} floatIntensity={0.12}>
+        <WebInterfaceLayer
+          active={activeModule === "WEB"}
+          hovered={hoveredModule === "WEB"}
+          onSelect={() => onSelectModule("WEB")}
+          onHover={(state) => setHoveredModule(state ? "WEB" : null)}
         />
 
-        {/* Tilted Iridescent Glass Orbit Ring */}
-        <mesh
-          ref={glassRingRef}
-          position={[0, 0.72, 0]}
-          rotation={[Math.PI / 2.7, -0.35, 0]}
-        >
-          <torusGeometry args={[1.45, 0.045, 24, 96]} />
-          <meshPhysicalMaterial
-            color="#FFFFFF"
-            metalness={0.1}
-            roughness={0.08}
-            clearcoat={1}
-            clearcoatRoughness={0.05}
-            iridescence={1}
-            iridescenceIOR={1.65}
-            envMapIntensity={2.2}
-          />
-        </mesh>
+        <AiWorkflowCoreLayer
+          active={activeModule === "AI"}
+          hovered={hoveredModule === "AI"}
+          activeAccent={activeAccent}
+          onSelect={() => onSelectModule("AI")}
+          onHover={(state) => setHoveredModule(state ? "AI" : null)}
+        />
       </Float>
 
-      <RisingMicroVoxels isMobile={isMobile} />
-
-      <ArchitecturalBase
-        activeModule={activeModule}
-        onSelectModule={onSelectModule}
-        onHoverModule={setHoveredModule}
+      <SystemFoundationLayer
+        active={activeModule === "SYSTEMS"}
+        hovered={hoveredModule === "SYSTEMS"}
+        activeAccent={activeAccent}
+        onSelect={() => onSelectModule("SYSTEMS")}
+        onHover={(state) => setHoveredModule(state ? "SYSTEMS" : null)}
       />
 
       <Sparkles
-        count={isMobile ? 14 : 26}
-        scale={[4.5, 3.6, 4.5]}
-        size={1.6}
+        count={isMobile ? 12 : 22}
+        scale={[4.0, 3.2, 4.0]}
+        size={1.45}
         speed={0.22}
-        opacity={0.48}
+        opacity={0.45}
         color={activeAccent}
       />
     </group>
@@ -595,7 +655,7 @@ export default function SparkCoreScene({
     <Canvas
       frameloop={isInView ? "always" : "never"}
       dpr={isMobile ? [1, 1.25] : [1, 1.5]}
-      camera={{ position: [4.2, 3.0, 5.4], fov: 36 }}
+      camera={{ position: [3.65, 2.35, 4.95], fov: 35 }}
       gl={{
         antialias: true,
         alpha: true,
@@ -605,16 +665,16 @@ export default function SparkCoreScene({
       }}
       style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
     >
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[5, 8, 5]} intensity={1.4} color="#F8FAFC" />
-      <pointLight position={[-3, 3, 2]} intensity={18} color="#A855F7" />
+      <ambientLight intensity={0.38} />
+      <directionalLight position={[5, 8, 5]} intensity={1.35} color="#F8FAFC" />
+      <pointLight position={[-3, 3, 2]} intensity={16} color="#A855F7" />
       <pointLight position={[3, 1.5, -2]} intensity={14} color="#F472B6" />
 
       {/* Baked Procedural Studio HDRI Reflections (rendered once, zero network requests) */}
       <Environment resolution={64} frames={1}>
         <Lightformer
           form="rect"
-          intensity={3.2}
+          intensity={3.0}
           color="#FFFFFF"
           position={[0, 6, 0]}
           rotation={[Math.PI / 2, 0, 0]}
@@ -645,7 +705,7 @@ export default function SparkCoreScene({
         />
       </Environment>
 
-      <NexusEngineRig
+      <BusinessEngineRig
         isMobile={isMobile}
         scrollProgress={scrollProgress}
         activeModule={activeModule}

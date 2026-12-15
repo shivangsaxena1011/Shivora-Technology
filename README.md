@@ -21,9 +21,9 @@ SHIVORA Technologies is a B2B digital solutions and software engineering agency 
 
 ## Key Features
 
-- **Real-Time 3D Interactive Hero (Kinetic Monolith & Nexus Deck)**:
-  - Built with Three.js, React Three Fiber, and `@react-three/drei` using procedural GLSL shaders, a 26-voxel kinetic assembly, iridescent glass ring, raycasted 3D keycap modules, and baked studio Lightformers (zero external HDRI/GLB network fetches).
-  - Synchronized dock selector (`WEB PLATFORMS` / `AI AUTOMATION` / `CUSTOM SYSTEMS`), `IntersectionObserver` frame-loop pausing when scrolled offscreen, adaptive DPR, mobile-scaled layout with `touch-action: pan-y`, `prefers-reduced-motion` support, and a CSS fallback when WebGL is unavailable.
+- **Real-Time 3D Business Systems & AI Workflow Engine**:
+  - Built with Three.js, React Three Fiber, and `@react-three/drei` using three interactive architectural layers directly representing SHIVORA's services: **Web Interface & Analytics** (glass UI frame + animated 3D KPI bars), **AI Workflow Core** (procedural GLSL shader core + iridescent ring + 3 orbiting pipeline nodes), and **Custom Systems & APIs** (modular CRM/ERP/database blocks + vertical data conduits).
+  - Clicking either a 3D layer or the synchronized dock (`WEB PLATFORMS` / `AI AUTOMATION` / `CUSTOM SYSTEMS`) updates the active 3D focus and live service context strip with a direct `/services/[slug]` link. Includes `IntersectionObserver` frame pausing, adaptive DPR, `touch-action: pan-y` on mobile, `prefers-reduced-motion` support, and a CSS architectural fallback when WebGL is unavailable.
 - **12 Dedicated App Router Pages**:
   - Home (`/`), Services (`/services`), Individual Service Specifications (`/services/[slug]`), Solutions (`/solutions`), Industries (`/industries`), About (`/about`), Our Process (`/process`), Contact (`/contact`), Start Your Project (`/start-your-project`), FAQ (`/faq`), Privacy Policy (`/privacy-policy`), and Terms & Conditions (`/terms`).
 - **Interactive UX & Accessibility**:

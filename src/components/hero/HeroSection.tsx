@@ -69,7 +69,7 @@ export function HeroSection() {
         </div>
 
         {/* Right 3D Core Column */}
-        <div className="relative h-[270px] w-full sm:h-[400px] lg:col-span-6 lg:h-[470px]">
+        <div className="relative h-[282px] w-full sm:h-[420px] lg:col-span-6 lg:h-[495px]">
           <SparkCoreCanvas />
         </div>
       </div>
