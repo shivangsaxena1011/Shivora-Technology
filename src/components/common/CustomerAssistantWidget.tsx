@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, Loader2, MessageSquare, Send, Sparkles, X } from "lucide-react";
 import type { AssistantReply, AssistantSuggestion } from "@/lib/assistant";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,9 @@ const INITIAL_MESSAGE: ChatMessage = {
 };
 
 export function CustomerAssistantWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolledPastMobileHero, setScrolledPastMobileHero] = useState(false);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
@@ -38,6 +41,15 @@ export function CustomerAssistantWidget() {
   const inputRef = useRef<HTMLInputElement>(null);
   const logEndRef = useRef<HTMLDivElement>(null);
   const msgSeqRef = useRef(1);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolledPastMobileHero(window.scrollY > 140);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   const createMsgId = (prefix: string) => {
     const seq = msgSeqRef.current;
@@ -155,6 +167,9 @@ export function CustomerAssistantWidget() {
 
   const lastMessageId = messages[messages.length - 1]?.id;
 
+  const hideLauncherAtMobileTopHero =
+    pathname === "/" && !scrolledPastMobileHero && !open;
+
   return (
     <>
       {/* Floating Bottom-Right Launcher */}
@@ -167,7 +182,9 @@ export function CustomerAssistantWidget() {
         aria-label={open ? "Close SHIVORA Assistant" : "Open SHIVORA Assistant"}
         className={cn(
           "fixed bottom-4 right-4 z-40 inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#A855F7]/50 bg-[#130B24]/95 px-3.5 text-xs font-semibold text-[#F8FAFC] shadow-[0_12px_36px_rgba(11,7,22,0.75)] backdrop-blur-md transition-all hover:border-[#22D3EE]/70 sm:bottom-6 sm:right-6 sm:px-4",
-          open && "hidden sm:inline-flex"
+          open && "hidden sm:inline-flex",
+          hideLauncherAtMobileTopHero &&
+            "pointer-events-none translate-y-2 opacity-0 sm:pointer-events-auto sm:translate-y-0 sm:opacity-100"
         )}
       >
         {open ? (
