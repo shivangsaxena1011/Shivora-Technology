@@ -102,7 +102,7 @@ export function CapabilitiesTabs() {
     CAPABILITY_TABS.find((t) => t.key === activeKey) ?? CAPABILITY_TABS[0];
 
   return (
-    <section className="border-t border-white/10 bg-[#130B24] py-16 sm:py-24">
+    <section className="border-t border-white/10 bg-[#130B24] py-12 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">

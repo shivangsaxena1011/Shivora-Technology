@@ -21,7 +21,7 @@ export function FaqSection({
   return (
     <section
       id="faq"
-      className="border-t border-white/10 bg-[#130B24] py-16 sm:py-24"
+      className="border-t border-white/10 bg-[#130B24] py-12 sm:py-24"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">

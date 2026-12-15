@@ -14,10 +14,20 @@ const SparkCoreScene = dynamic(
   }
 );
 
-const MODULE_OPTIONS: Array<{ key: ModuleKey; label: string; dot: string }> = [
-  { key: "WEB", label: "WEB PLATFORMS", dot: "bg-[#A855F7]" },
-  { key: "AI", label: "AI AUTOMATION", dot: "bg-[#F472B6]" },
-  { key: "SYSTEMS", label: "CUSTOM SYSTEMS", dot: "bg-[#38BDF8]" },
+const MODULE_OPTIONS: Array<{
+  key: ModuleKey;
+  mobileLabel: string;
+  label: string;
+  dot: string;
+}> = [
+  { key: "WEB", mobileLabel: "WEB", label: "WEB PLATFORMS", dot: "bg-[#A855F7]" },
+  { key: "AI", mobileLabel: "AI & AUTO", label: "AI AUTOMATION", dot: "bg-[#F472B6]" },
+  {
+    key: "SYSTEMS",
+    mobileLabel: "SYSTEMS",
+    label: "CUSTOM SYSTEMS",
+    dot: "bg-[#38BDF8]",
+  },
 ];
 
 function SparkCoreFallback() {
@@ -104,17 +114,18 @@ export function SparkCoreCanvas() {
                 onClick={() => setActiveModule(opt.key)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] transition-colors",
+                  "inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.12em] whitespace-nowrap transition-colors sm:min-h-0 sm:py-1 sm:tracking-[0.14em]",
                   active
                     ? "bg-[#1A0F2E] text-[#F8FAFC] ring-1 ring-[#A855F7]/60"
                     : "text-slate-400 hover:text-slate-200"
                 )}
               >
                 <span
-                  className={cn("h-1.5 w-1.5 rounded-full", opt.dot)}
+                  className={cn("h-1.5 w-1.5 shrink-0 rounded-full", opt.dot)}
                   aria-hidden="true"
                 />
-                <span>{opt.label}</span>
+                <span className="sm:hidden">{opt.mobileLabel}</span>
+                <span className="hidden sm:inline">{opt.label}</span>
               </button>
             );
           })}

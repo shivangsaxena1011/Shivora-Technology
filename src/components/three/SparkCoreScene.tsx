@@ -534,7 +534,7 @@ function NexusEngineRig({
   return (
     <group
       ref={rigRef}
-      scale={isMobile ? 0.72 : 0.94}
+      scale={isMobile ? 0.7 : 0.94}
       onPointerOver={() => setMonolithHovered(true)}
       onPointerOut={() => setMonolithHovered(false)}
     >
@@ -604,7 +604,7 @@ export default function SparkCoreScene({
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.15,
       }}
-      style={{ width: "100%", height: "100%" }}
+      style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
     >
       <ambientLight intensity={0.35} />
       <directionalLight position={[5, 8, 5]} intensity={1.4} color="#F8FAFC" />

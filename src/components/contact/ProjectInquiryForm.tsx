@@ -367,7 +367,7 @@ export function ProjectInquiryForm() {
                     onChange={(e) =>
                       handleChange("requiredService", e.target.value)
                     }
-                    className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC]"
+                    className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] sm:text-sm"
                   >
                     {servicesData.map((s) => (
                       <option key={s.slug} value={s.title}>
@@ -390,7 +390,7 @@ export function ProjectInquiryForm() {
                     onChange={(e) =>
                       handleChange("expectedTimeline", e.target.value)
                     }
-                    className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC]"
+                    className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] sm:text-sm"
                   >
                     {siteConfig.timelines.map((t) => (
                       <option key={t} value={t}>
@@ -419,7 +419,7 @@ export function ProjectInquiryForm() {
                   placeholder="Tell us about your business goal or operational problem..."
                   aria-invalid={Boolean(errors.projectDescription)}
                   className={cn(
-                    "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500",
+                    "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] placeholder:text-slate-500 sm:text-sm",
                     errors.projectDescription
                       ? "border-red-400"
                       : "border-white/15"
@@ -472,7 +472,7 @@ export function ProjectInquiryForm() {
                         onChange={(e) =>
                           handleChange("approximateBudget", e.target.value)
                         }
-                        className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC]"
+                        className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] sm:text-sm"
                       >
                         <option value="">Prefer to discuss later</option>
                         {siteConfig.budgetOptions.map((b) => (
@@ -500,7 +500,7 @@ export function ProjectInquiryForm() {
                         placeholder="https://example.com"
                         aria-invalid={Boolean(errors.referenceWebsite)}
                         className={cn(
-                          "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500",
+                          "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] placeholder:text-slate-500 sm:text-sm",
                           errors.referenceWebsite
                             ? "border-red-400"
                             : "border-white/15"
@@ -546,7 +546,7 @@ export function ProjectInquiryForm() {
                     placeholder="Your full name"
                     aria-invalid={Boolean(errors.fullName)}
                     className={cn(
-                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500",
+                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] placeholder:text-slate-500 sm:text-sm",
                       errors.fullName ? "border-red-400" : "border-white/15"
                     )}
                   />
@@ -575,7 +575,7 @@ export function ProjectInquiryForm() {
                     placeholder="Company, startup, or institute name"
                     aria-invalid={Boolean(errors.businessName)}
                     className={cn(
-                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500",
+                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] placeholder:text-slate-500 sm:text-sm",
                       errors.businessName ? "border-red-400" : "border-white/15"
                     )}
                   />
@@ -602,7 +602,7 @@ export function ProjectInquiryForm() {
                     placeholder="name@company.com"
                     aria-invalid={Boolean(errors.email)}
                     className={cn(
-                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500",
+                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] placeholder:text-slate-500 sm:text-sm",
                       errors.email ? "border-red-400" : "border-white/15"
                     )}
                   />
@@ -629,7 +629,7 @@ export function ProjectInquiryForm() {
                     placeholder="Phone or WhatsApp number"
                     aria-invalid={Boolean(errors.phone)}
                     className={cn(
-                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500",
+                      "mt-2 w-full rounded-lg border bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] placeholder:text-slate-500 sm:text-sm",
                       errors.phone ? "border-red-400" : "border-white/15"
                     )}
                   />

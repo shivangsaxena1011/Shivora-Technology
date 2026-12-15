@@ -22,7 +22,7 @@ export default function HomePage() {
       {/* 1. CLEAN SERVICES GRID */}
       <section
         id="services-overview"
-        className="border-t border-white/10 bg-[#0B0716] py-16 sm:py-24"
+        className="border-t border-white/10 bg-[#0B0716] py-12 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -79,7 +79,7 @@ export default function HomePage() {
       <CapabilitiesTabs />
 
       {/* 3. HOW WE WORK — SCANNABLE 5-STEP STRIP */}
-      <section className="border-t border-white/10 bg-[#0B0716] py-16 sm:py-24">
+      <section className="border-t border-white/10 bg-[#0B0716] py-12 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -121,7 +121,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. WHO WE HELP & WHY SHIVORA (CALM 2-COLUMN BAND) */}
-      <section className="border-t border-white/10 bg-[#1A0F2E]/30 py-16 sm:py-24">
+      <section className="border-t border-white/10 bg-[#1A0F2E]/30 py-12 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
@@ -191,7 +191,7 @@ export default function HomePage() {
       {/* 6. GUIDED 2-STEP PROJECT INQUIRY */}
       <section
         id="project-inquiry"
-        className="border-t border-white/10 bg-[#0B0716] py-16 sm:py-24"
+        className="border-t border-white/10 bg-[#0B0716] py-12 sm:py-24"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
