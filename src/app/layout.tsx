@@ -10,6 +10,7 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/footer/Footer";
+import { CustomerAssistantWidget } from "@/components/common/CustomerAssistantWidget";
 import { StructuredData } from "@/components/seo/StructuredData";
 
 export const metadata: Metadata = {
@@ -60,6 +61,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <CustomerAssistantWidget />
       </body>
     </html>
   );

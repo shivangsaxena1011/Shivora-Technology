@@ -28,6 +28,7 @@ SHIVORA Technologies is a B2B digital solutions and software engineering agency 
   - Home (`/`), Services (`/services`), Individual Service Specifications (`/services/[slug]`), Solutions (`/solutions`), Industries (`/industries`), About (`/about`), Our Process (`/process`), Contact (`/contact`), Start Your Project (`/start-your-project`), FAQ (`/faq`), Privacy Policy (`/privacy-policy`), and Terms & Conditions (`/terms`).
 - **Interactive UX & Accessibility**:
   - Keyboard-navigable `What We Can Build` tabs (`ArrowLeft`/`ArrowRight`/`Home`/`End` + WAI-ARIA linkage), filterable `/solutions` gallery with `?service=` deep-link prefill, FAQ accordion, and responsive mobile drawer (`Escape` & viewport auto-close).
+  - Bottom-right **SHIVORA Assistant** (`CustomerAssistantWidget` + `POST /api/assistant`): hybrid grounded solution guide that answers questions from SHIVORA's real catalog (`services`, `process`, `industries`, `faq`), supports optional `GEMINI_API_KEY` synthesis, and deep-links into `/start-your-project?service=...&description=...` with Step 1 prefilled.
   - Mobile-optimized spacing and `16px` mobile form controls across all inputs, selects, and textareas to prevent iOS Safari focus zoom.
 - **Full-Stack Project Inquiry Workflow & Persistence**:
   - Guided 2-step project inquiry form with starter prompt pills, optional budget/reference URL panel, and unified client + server validation (`src/lib/validation.ts`).
@@ -127,6 +128,7 @@ See [`.env.example`](.env.example). Never commit `.env` or `.env.local` files.
 | `DATABASE_PATH` | Optional | Local SQLite file path when running outside Cloudflare Workers (defaults to `./data/shivora.db`) |
 | `ADMIN_API_KEY` | Recommended | Secret header key (`x-admin-key`) protecting `GET /api/inquiries` (also used as IP-hash salt) |
 | `INQUIRY_WEBHOOK_URL` | Optional | Server-side webhook URL notified on new project inquiries |
+| `GEMINI_API_KEY` | Optional | Enables optional AI-synthesized replies in `POST /api/assistant` (falls back cleanly to deterministic grounded responses when unset) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional | Public contact email displayed in Footer, Contact page, and confirmation view |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Optional | International WhatsApp number (digits only) for optional follow-up links |
 | `NEXT_PUBLIC_LINKEDIN_URL` | Optional | LinkedIn URL rendered in Footer when configured |

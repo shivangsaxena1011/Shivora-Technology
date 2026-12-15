@@ -39,6 +39,8 @@ const STARTER_EXAMPLES = [
 export function ProjectInquiryForm() {
   const searchParams = useSearchParams();
   const initialServiceParam = searchParams.get("service");
+  const initialDescriptionParam =
+    searchParams.get("description")?.trim().slice(0, 600) || "";
   const matchedService = initialServiceParam
     ? servicesData.find(
         (s) => s.title === initialServiceParam || s.slug === initialServiceParam
@@ -58,7 +60,7 @@ export function ProjectInquiryForm() {
     phone: "",
     businessType: siteConfig.businessTypes[0],
     requiredService: initialService,
-    projectDescription: "",
+    projectDescription: initialDescriptionParam,
     expectedTimeline: siteConfig.timelines[1],
     approximateBudget: "",
     referenceWebsite: "",
@@ -72,12 +74,27 @@ export function ProjectInquiryForm() {
   const [syncedUrlService, setSyncedUrlService] = useState(
     matchedService?.title ?? ""
   );
+  const [syncedUrlDescription, setSyncedUrlDescription] = useState(
+    initialDescriptionParam
+  );
 
-  if (matchedService && matchedService.title !== syncedUrlService) {
-    setSyncedUrlService(matchedService.title);
+  if (
+    (matchedService && matchedService.title !== syncedUrlService) ||
+    (initialDescriptionParam && initialDescriptionParam !== syncedUrlDescription)
+  ) {
+    if (matchedService && matchedService.title !== syncedUrlService) {
+      setSyncedUrlService(matchedService.title);
+    }
+    if (
+      initialDescriptionParam &&
+      initialDescriptionParam !== syncedUrlDescription
+    ) {
+      setSyncedUrlDescription(initialDescriptionParam);
+    }
     setFormData((prev) => ({
       ...prev,
-      requiredService: matchedService.title,
+      requiredService: matchedService?.title || prev.requiredService,
+      projectDescription: initialDescriptionParam || prev.projectDescription,
     }));
   }
 
