@@ -10,8 +10,16 @@ import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (mobileOpen) {
+      setMobileOpen(false);
+    }
+  }
 
   useEffect(() => {
     const onScroll = () => {
@@ -69,6 +77,7 @@ export function Navbar() {
       >
         <Link
           href="/"
+          onClick={() => setMobileOpen(false)}
           aria-label="SHIVORA Technologies Home"
           className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]"
         >

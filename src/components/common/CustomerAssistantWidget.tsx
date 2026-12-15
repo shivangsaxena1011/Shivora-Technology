@@ -31,8 +31,16 @@ const INITIAL_MESSAGE: ChatMessage = {
 
 export function CustomerAssistantWidget() {
   const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const [open, setOpen] = useState(false);
   const [scrolledPastMobileHero, setScrolledPastMobileHero] = useState(false);
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (open) {
+      setOpen(false);
+    }
+  }
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);

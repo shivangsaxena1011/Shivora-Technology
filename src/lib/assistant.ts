@@ -16,8 +16,13 @@ export interface AssistantReply {
   mode: "grounded" | "ai-grounded";
 }
 
+interface WeightedKeyword {
+  term: string;
+  weight?: number;
+}
+
 interface IntentMatchRule {
-  keywords: string[];
+  keywords: Array<string | WeightedKeyword>;
   serviceSlug?: string;
   reply: string;
   extraLinks?: AssistantSuggestion[];
@@ -77,10 +82,11 @@ const INTENT_RULES: IntentMatchRule[] = [
   },
   {
     keywords: [
-      "ai",
-      "automation",
-      "automate",
-      "chatbot",
+      { term: "ai", weight: 2 },
+      { term: "automation", weight: 2 },
+      { term: "automate", weight: 2 },
+      { term: "chatbot", weight: 3 },
+      "customer support",
       "assistant",
       "bot",
       "workflow",
@@ -192,12 +198,12 @@ const INTENT_RULES: IntentMatchRule[] = [
   },
   {
     keywords: [
-      "website",
-      "web",
+      { term: "website", weight: 3 },
+      { term: "web", weight: 2 },
+      { term: "landing", weight: 2 },
+      { term: "ecommerce", weight: 2 },
+      { term: "e-commerce", weight: 2 },
       "site",
-      "landing",
-      "ecommerce",
-      "e-commerce",
       "shop",
       "store",
       "retail",
@@ -219,10 +225,11 @@ const INTENT_RULES: IntentMatchRule[] = [
   },
   {
     keywords: [
-      "process",
+      { term: "process", weight: 2 },
+      { term: "step by step", weight: 3 },
+      { term: "how do you work", weight: 3 },
       "step",
       "steps",
-      "how do you work",
       "how you work",
       "deliver",
       "delivery",
@@ -268,17 +275,23 @@ const INTENT_RULES: IntentMatchRule[] = [
   },
 ];
 
+function matchesWordTerm(text: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+}
+
 function findBestRule(message: string): IntentMatchRule | null {
-  const lower = message.toLowerCase();
   let bestRule: IntentMatchRule | null = null;
   let bestScore = 0;
 
   for (const rule of INTENT_RULES) {
     let score = 0;
-    for (const kw of rule.keywords) {
-      if (lower.includes(kw)) {
-        // Multi-word matches carry slightly higher confidence
-        score += kw.includes(" ") ? 2 : 1;
+    for (const entry of rule.keywords) {
+      const term = typeof entry === "string" ? entry : entry.term;
+      const weight =
+        typeof entry === "string" ? (term.includes(" ") ? 2 : 1) : entry.weight ?? 1;
+      if (matchesWordTerm(message, term)) {
+        score += weight;
       }
     }
     if (score > bestScore) {

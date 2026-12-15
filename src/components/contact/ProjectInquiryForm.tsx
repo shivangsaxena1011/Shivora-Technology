@@ -71,31 +71,21 @@ export function ProjectInquiryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successState, setSuccessState] =
     useState<SubmissionSuccessState | null>(null);
-  const [syncedUrlService, setSyncedUrlService] = useState(
-    matchedService?.title ?? ""
-  );
-  const [syncedUrlDescription, setSyncedUrlDescription] = useState(
-    initialDescriptionParam
-  );
+  const currentUrlKey = `${initialServiceParam ?? ""}::${initialDescriptionParam}`;
+  const [syncedUrlKey, setSyncedUrlKey] = useState(currentUrlKey);
 
-  if (
-    (matchedService && matchedService.title !== syncedUrlService) ||
-    (initialDescriptionParam && initialDescriptionParam !== syncedUrlDescription)
-  ) {
-    if (matchedService && matchedService.title !== syncedUrlService) {
-      setSyncedUrlService(matchedService.title);
+  if (currentUrlKey !== syncedUrlKey) {
+    setSyncedUrlKey(currentUrlKey);
+    if (matchedService || initialDescriptionParam) {
+      setSuccessState(null);
+      setErrors({});
+      setStep(1);
+      setFormData((prev) => ({
+        ...prev,
+        requiredService: matchedService?.title || prev.requiredService,
+        projectDescription: initialDescriptionParam || prev.projectDescription,
+      }));
     }
-    if (
-      initialDescriptionParam &&
-      initialDescriptionParam !== syncedUrlDescription
-    ) {
-      setSyncedUrlDescription(initialDescriptionParam);
-    }
-    setFormData((prev) => ({
-      ...prev,
-      requiredService: matchedService?.title || prev.requiredService,
-      projectDescription: initialDescriptionParam || prev.projectDescription,
-    }));
   }
 
   const handleChange = (field: keyof ProjectInquiryInput, value: string) => {
