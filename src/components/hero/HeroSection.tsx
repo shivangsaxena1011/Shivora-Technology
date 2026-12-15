@@ -8,7 +8,7 @@ import { SparkCoreCanvas } from "@/components/three/SparkCoreCanvas";
 
 export function HeroSection() {
   return (
-    <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0B0716] pt-20 pb-6">
+    <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0B0716] pt-24 pb-6">
       <div
         aria-hidden="true"
         className="bg-agency-grid pointer-events-none absolute inset-0 opacity-60"
@@ -69,7 +69,7 @@ export function HeroSection() {
         </div>
 
         {/* Right 3D Core Column */}
-        <div className="relative h-[340px] w-full sm:h-[420px] lg:col-span-6 lg:h-[490px]">
+        <div className="relative h-[320px] w-full sm:h-[400px] lg:col-span-6 lg:h-[450px]">
           <SparkCoreCanvas />
           <div className="pointer-events-none absolute bottom-2 right-2 hidden rounded border border-white/10 bg-[#0B0716]/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-slate-400 sm:block">
             INTERACTIVE 3D ENGINE &bull; WEB / AI / SYSTEMS
