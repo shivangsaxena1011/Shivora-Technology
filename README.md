@@ -132,7 +132,9 @@ npm run start
 
 ### Cloudflare Workers & D1 Deployment
 
-This project is configured for **Cloudflare Workers** via `@opennextjs/cloudflare` and **Cloudflare D1** (`wrangler.jsonc`, `open-next.config.ts`, `migrations/0001_create_project_inquiries.sql`):
+This project is configured for **Cloudflare Workers** via `@opennextjs/cloudflare` and **Cloudflare D1** (`wrangler.jsonc`, `open-next.config.ts`, `migrations/0001_create_project_inquiries.sql`).
+
+`npm run build` executes `opennextjs-cloudflare build` directly (using `build:next` internally), so Cloudflare Workers Builds CI works out of the box with its default build command (`npm run build`) and deploy command (`npx wrangler deploy`):
 
 ```bash
 # 1. Apply D1 schema migrations (remote)
@@ -142,11 +144,11 @@ npx wrangler d1 migrations apply shivora-technologies-db --remote
 npx wrangler secret put ADMIN_API_KEY
 npx wrangler secret put INQUIRY_WEBHOOK_URL
 
-# 3. Build Cloudflare Worker bundle
-npm run cf:build
+# 3. Build Cloudflare Worker bundle (runs Next.js + OpenNext)
+npm run build
 
 # 4. Deploy to Cloudflare Workers
-npm run cf:deploy
+npm run deploy
 # Note: On Windows if Application Control blocks local workerd.exe during OpenNext cache setup,
 # run with OPEN_NEXT_DEPLOY=true:
 # $env:OPEN_NEXT_DEPLOY="true"; npx wrangler deploy
