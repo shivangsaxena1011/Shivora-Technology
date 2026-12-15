@@ -72,7 +72,7 @@ export function HeroSection() {
         <div className="relative h-[320px] w-full sm:h-[400px] lg:col-span-6 lg:h-[450px]">
           <SparkCoreCanvas />
           <div className="pointer-events-none absolute bottom-2 right-2 hidden rounded border border-white/10 bg-[#0B0716]/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-slate-400 sm:block">
-            INTERACTIVE 3D ENGINE &bull; WEB / AI / SYSTEMS
+            INTERACTIVE 3D NEXUS &bull; HOVER OR CLICK MODULES
           </div>
         </div>
       </div>
