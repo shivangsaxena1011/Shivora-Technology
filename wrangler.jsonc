@@ -8,16 +8,14 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  // To enable D1 inquiry persistence on this Cloudflare account, create a D1 database
-  // in your Cloudflare Dashboard (Workers & Pages -> D1 SQL Database) and uncomment:
-  // "d1_databases": [
-  //   {
-  //     "binding": "DB",
-  //     "database_name": "shivora-db",
-  //     "database_id": "<YOUR_D1_DATABASE_ID>",
-  //     "migrations_dir": "migrations"
-  //   }
-  // ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shivora-db",
+      "database_id": "d9a858f1-8d21-4de6-b723-ea9d09b15cca",
+      "migrations_dir": "migrations"
+    }
+  ],
   "env": {
     "personal": {
       "name": "shivora-technologies",
