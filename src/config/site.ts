@@ -36,15 +36,14 @@ export const siteConfig = {
     },
   ] satisfies SocialLink[],
   navigation: [
-    { label: "Home", href: "/" },
     { label: "Services", href: "/services" },
     { label: "Solutions", href: "/solutions" },
-    { label: "Industries", href: "/industries" },
     { label: "Process", href: "/process" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ] satisfies NavItem[],
   footerLinks: [
+    { label: "Industries", href: "/industries" },
     { label: "Start Your Project", href: "/start-your-project" },
     { label: "FAQ", href: "/faq" },
     { label: "Privacy Policy", href: "/privacy-policy" },

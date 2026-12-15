@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ModuleKey } from "@/components/three/SparkCoreScene";
 import { useDeviceCapabilities } from "@/hooks/useDeviceCapabilities";
@@ -40,9 +40,11 @@ function SparkCoreFallback() {
 }
 
 export function SparkCoreCanvas() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const { mounted, isMobile, prefersReducedMotion, hasWebGL } =
     useDeviceCapabilities();
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isInView, setIsInView] = useState(true);
   const [activeModule, setActiveModule] = useState<ModuleKey>("AI");
 
   useEffect(() => {
@@ -55,23 +57,38 @@ export function SparkCoreCanvas() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [prefersReducedMotion]);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { rootMargin: "120px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mounted, hasWebGL, prefersReducedMotion]);
+
   if (!mounted || !hasWebGL || prefersReducedMotion) {
     return <SparkCoreFallback />;
   }
 
   return (
     <div
+      ref={containerRef}
       className="relative h-full w-full"
       aria-label="Interactive 3D Kinetic Monolith representing Web Platforms, AI Automation, and Custom Systems"
     >
       <SparkCoreScene
         isMobile={isMobile}
+        isInView={isInView}
         scrollProgress={scrollProgress}
         activeModule={activeModule}
         onSelectModule={setActiveModule}
       />
 
-      {/* Clean synchronized 3D mode dock */}
+      {/* Synchronized 3D mode dock */}
       <div
         role="group"
         aria-label="Select 3D Nexus focus module"

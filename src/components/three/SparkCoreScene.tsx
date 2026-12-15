@@ -15,6 +15,7 @@ export type ModuleKey = "WEB" | "AI" | "SYSTEMS";
 
 interface SparkCoreSceneProps {
   isMobile: boolean;
+  isInView: boolean;
   scrollProgress: number;
   activeModule: ModuleKey;
   onSelectModule: (key: ModuleKey) => void;
@@ -101,7 +102,7 @@ function ShaderEnergyCore({
 
   return (
     <mesh>
-      <icosahedronGeometry args={[0.56, 4]} />
+      <icosahedronGeometry args={[0.56, 2]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={CORE_VERTEX_SHADER}
@@ -198,14 +199,12 @@ function KineticMonolith({
           }}
           position={spec.basePos}
         >
-          <RoundedBox args={[0.36, 0.36, 0.36]} radius={0.045} smoothness={3}>
-            <meshPhysicalMaterial
+          <RoundedBox args={[0.36, 0.36, 0.36]} radius={0.045} smoothness={2}>
+            <meshStandardMaterial
               color="#120B24"
               metalness={0.86}
               roughness={0.2}
-              clearcoat={1}
-              clearcoatRoughness={0.12}
-              envMapIntensity={1.85}
+              envMapIntensity={1.75}
             />
           </RoundedBox>
           {spec.hasAccent && (
@@ -240,7 +239,7 @@ function RisingMicroVoxels({ isMobile }: { isMobile: boolean }) {
   const refs = useRef<Array<THREE.Mesh | null>>([]);
 
   const cubes = useMemo<RisingCubeSpec[]>(() => {
-    const count = isMobile ? 6 : 12;
+    const count = isMobile ? 5 : 8;
     return Array.from({ length: count }, (_, i) => ({
       angle: (i / count) * Math.PI * 2,
       radius: 1.15 + (i % 3) * 0.35,
@@ -358,14 +357,12 @@ function DeckKeycapModule({
           document.body.style.cursor = "auto";
         }}
       >
-        <RoundedBox args={[0.52, 0.16, 0.52]} radius={0.045} smoothness={3}>
-          <meshPhysicalMaterial
+        <RoundedBox args={[0.52, 0.16, 0.52]} radius={0.045} smoothness={2}>
+          <meshStandardMaterial
             color={active ? "#251447" : "#150D2A"}
-            metalness={0.75}
+            metalness={0.78}
             roughness={0.18}
-            clearcoat={1}
-            clearcoatRoughness={0.08}
-            envMapIntensity={1.9}
+            envMapIntensity={1.8}
           />
         </RoundedBox>
         <mesh position={[0, 0.082, 0]}>
@@ -406,13 +403,11 @@ function ArchitecturalBase({
   return (
     <group position={[0, -0.68, 0]}>
       {/* Main beveled obsidian deck */}
-      <RoundedBox args={[3.4, 0.24, 3.4]} radius={0.09} smoothness={4}>
-        <meshPhysicalMaterial
+      <RoundedBox args={[3.4, 0.24, 3.4]} radius={0.09} smoothness={2}>
+        <meshStandardMaterial
           color="#0F091D"
-          metalness={0.88}
+          metalness={0.86}
           roughness={0.24}
-          clearcoat={0.85}
-          clearcoatRoughness={0.15}
           envMapIntensity={1.5}
         />
       </RoundedBox>
@@ -498,7 +493,7 @@ function NexusEngineRig({
   scrollProgress,
   activeModule: selectedModule,
   onSelectModule,
-}: SparkCoreSceneProps) {
+}: Omit<SparkCoreSceneProps, "isInView">) {
   const rigRef = useRef<THREE.Group>(null);
   const glassRingRef = useRef<THREE.Mesh>(null);
   const [monolithHovered, setMonolithHovered] = useState(false);
@@ -579,11 +574,11 @@ function NexusEngineRig({
       />
 
       <Sparkles
-        count={isMobile ? 22 : 48}
+        count={isMobile ? 14 : 26}
         scale={[4.5, 3.6, 4.5]}
         size={1.6}
-        speed={0.25}
-        opacity={0.5}
+        speed={0.22}
+        opacity={0.48}
         color={activeAccent}
       />
     </group>
@@ -592,13 +587,15 @@ function NexusEngineRig({
 
 export default function SparkCoreScene({
   isMobile,
+  isInView,
   scrollProgress,
   activeModule,
   onSelectModule,
 }: SparkCoreSceneProps) {
   return (
     <Canvas
-      dpr={isMobile ? [1, 1.5] : [1, 2]}
+      frameloop={isInView ? "always" : "never"}
+      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [4.2, 3.0, 5.4], fov: 36 }}
       gl={{
         antialias: true,
@@ -614,8 +611,8 @@ export default function SparkCoreScene({
       <pointLight position={[-3, 3, 2]} intensity={18} color="#A855F7" />
       <pointLight position={[3, 1.5, -2]} intensity={14} color="#F472B6" />
 
-      {/* Procedural Studio HDRI Reflections (zero external downloads) */}
-      <Environment resolution={256}>
+      {/* Baked Procedural Studio HDRI Reflections (rendered once, zero network requests) */}
+      <Environment resolution={64} frames={1}>
         <Lightformer
           form="rect"
           intensity={3.2}

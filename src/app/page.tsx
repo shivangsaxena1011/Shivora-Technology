@@ -1,48 +1,17 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Bot,
-  Briefcase,
-  Building2,
-  CheckCircle2,
-  Cpu,
-  GraduationCap,
-  Layers,
-  Rocket,
-  ShoppingBag,
-  Store,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { servicesData } from "@/config/services";
 import {
   industriesData,
+  processSteps,
   siteConfig,
   whyShivoraPoints,
 } from "@/config/site";
-import {
-  aiCapabilitiesHighlights,
-  customSoftwareModules,
-  solutionBlueprints,
-} from "@/config/solutions";
 import { HeroSection } from "@/components/hero/HeroSection";
-import { Reveal } from "@/components/common/Reveal";
-import { ServicesShowcase } from "@/components/services/ServicesShowcase";
-import { PipelineSection } from "@/components/process/PipelineSection";
+import { CapabilitiesTabs } from "@/components/solutions/CapabilitiesTabs";
 import { FaqSection } from "@/components/common/FaqSection";
 import { ProjectInquiryForm } from "@/components/contact/ProjectInquiryForm";
-
-const industryIcons = {
-  Building2,
-  Rocket,
-  Store,
-  GraduationCap,
-  BookOpen,
-  Briefcase,
-  ShoppingBag,
-  Wrench,
-  Layers,
-};
 
 export default function HomePage() {
   return (
@@ -50,270 +19,181 @@ export default function HomePage() {
       {/* HERO */}
       <HeroSection />
 
-      {/* 1. SERVICES OVERVIEW */}
-      <ServicesShowcase />
-
-      {/* 2. WHAT WE CAN BUILD FOR YOUR BUSINESS */}
-      <section className="border-t border-white/10 bg-[#130B24] py-20 sm:py-28">
+      {/* 1. CLEAN SERVICES GRID */}
+      <section
+        id="services-overview"
+        className="border-t border-white/10 bg-[#0B0716] py-16 sm:py-24"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
-                What We Can Build
-              </p>
-              <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-                Practical digital systems tailored to real business needs.
-              </h2>
-            </div>
-            <Link
-              href="/solutions"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#A855F7] transition-colors hover:text-[#F472B6]"
-            >
-              <span>Explore solution blueprints</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {solutionBlueprints.map((item, idx) => (
-              <Reveal key={item.id} delay={idx * 0.05}>
-                <article className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#0B0716] p-6 transition-colors hover:border-[#A855F7]/50">
-                  <div>
-                    <span className="inline-block rounded border border-[#A855F7]/30 bg-[#1A0F2E] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A855F7]">
-                      {item.category}
-                    </span>
-                    <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-[#F8FAFC]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                      {item.solution}
-                    </p>
-                    <ul className="mt-4 space-y-1.5 border-t border-white/10 pt-4">
-                      {item.capabilities.map((cap) => (
-                        <li
-                          key={cap}
-                          className="flex items-center gap-2 text-xs text-slate-300"
-                        >
-                          <CheckCircle2
-                            className="h-3.5 w-3.5 shrink-0 text-[#F472B6]"
-                            aria-hidden="true"
-                          />
-                          <span>{cap}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-6 pt-2">
-                    <Link
-                      href={`/services/${item.relatedServiceSlug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A855F7] transition-colors hover:text-[#F472B6]"
-                    >
-                      <span>Related service</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. AI AUTOMATION CAPABILITIES */}
-      <section className="border-t border-white/10 bg-[#0B0716] py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-2 rounded-md border border-[#A855F7]/35 bg-[#1A0F2E] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#A855F7]">
-                <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>AI Automation Capabilities</span>
-              </div>
-              <h2 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-                Automate repetitive workflows without losing human control.
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-300">
-                We integrate AI where it delivers clear operational leverage—turning
-                manual lead routing, document processing, and customer support
-                into dependable automated pipelines.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  href="/services/ai-workflow-automation"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#1A0F2E] border border-[#A855F7]/50 px-5 py-3 text-xs font-semibold text-[#F8FAFC] transition-colors hover:bg-[#A855F7]"
-                >
-                  <span>Explore AI Automation</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-              {aiCapabilitiesHighlights.map((item, idx) => (
-                <Reveal key={item.title} delay={idx * 0.06}>
-                  <div className="h-full rounded-2xl border border-white/10 bg-[#130B24] p-6">
-                    <span className="text-xs font-bold tracking-[0.18em] text-[#F472B6]">
-                      0{idx + 1}
-                    </span>
-                    <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-[#F8FAFC]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                      {item.description}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. CUSTOM SOFTWARE SOLUTIONS */}
-      <section className="border-t border-white/10 bg-[#1A0F2E]/35 py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="order-2 grid gap-5 sm:grid-cols-2 lg:order-1 lg:col-span-7">
-              {customSoftwareModules.map((mod, idx) => (
-                <Reveal key={mod.title} delay={idx * 0.06}>
-                  <div className="h-full rounded-2xl border border-white/10 bg-[#0B0716] p-6">
-                    <div className="h-1 w-8 rounded-full bg-gradient-to-r from-[#A855F7] to-[#F472B6]" />
-                    <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-[#F8FAFC]">
-                      {mod.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                      {mod.description}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-
-            <div className="order-1 lg:order-2 lg:col-span-5">
-              <div className="inline-flex items-center gap-2 rounded-md border border-[#F472B6]/35 bg-[#130B24] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#F472B6]">
-                <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Custom Software Solutions</span>
-              </div>
-              <h2 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-                Software designed for your team&apos;s exact workflow.
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-300">
-                When spreadsheets slow down your operations or off-the-shelf SaaS
-                does not fit, SHIVORA Technologies builds focused CRM,
-                inventory, booking, and internal management applications.
-              </p>
-              <div className="mt-7">
-                <Link
-                  href="/services/custom-software-development"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#0B0716] px-5 py-3 text-xs font-semibold text-[#F8FAFC] transition-colors hover:border-[#F472B6]"
-                >
-                  <span>Explore Custom Software</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. OUR DEVELOPMENT PROCESS */}
-      <PipelineSection />
-
-      {/* 6. INDUSTRIES WE SERVE */}
-      <section className="border-t border-white/10 bg-[#0B0716] py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A855F7]">
-                Industries We Serve
+                Our Services
               </p>
               <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-                Built for growing businesses, institutes, and organizations.
+                Everything your business needs to work smarter.
               </h2>
             </div>
             <Link
-              href="/industries"
+              href="/services"
               className="inline-flex items-center gap-2 text-sm font-medium text-[#F472B6] transition-colors hover:text-[#A855F7]"
             >
-              <span>View all industries</span>
+              <span>Compare all services</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {industriesData.map((industry, idx) => {
-              const Icon = industryIcons[industry.iconName];
-              return (
-                <Reveal key={industry.slug} delay={idx * 0.04}>
-                  <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#130B24] p-6 transition-colors hover:border-[#A855F7]/45">
-                    <div>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#1A0F2E] text-[#A855F7]">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-[#F8FAFC]">
-                        {industry.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                        {industry.howWeHelp}
-                      </p>
-                    </div>
-                    <div className="mt-5 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
-                      {industry.recommendedSolutions.map((sol) => (
-                        <span
-                          key={sol}
-                          className="rounded border border-white/10 bg-[#0B0716] px-2 py-0.5 text-[11px] text-slate-300"
-                        >
-                          {sol}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. WHY CHOOSE SHIVORA */}
-      <section className="border-t border-white/10 bg-[#1A0F2E]/30 py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
-              Why Choose SHIVORA
-            </p>
-            <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-              {siteConfig.positioning}
-            </h2>
-          </div>
-
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {whyShivoraPoints.map((point, idx) => (
-              <Reveal key={point.title} delay={idx * 0.05}>
-                <div className="h-full rounded-2xl border border-white/10 bg-[#0B0716] p-6">
-                  <div className="h-1 w-8 rounded-full bg-gradient-to-r from-[#A855F7] to-[#F472B6]" />
-                  <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-[#F8FAFC]">
-                    {point.title}
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {servicesData.map((service) => (
+              <Link
+                key={service.slug}
+                href={`/services/${service.slug}`}
+                className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#130B24] p-6 transition-colors hover:border-[#A855F7]/60"
+              >
+                <div>
+                  <span className="font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-[0.2em] text-[#F472B6]">
+                    {service.code}
+                  </span>
+                  <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-[#F8FAFC] transition-colors group-hover:text-[#A855F7]">
+                    {service.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
-                    {point.description}
+                  <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                    {service.tagline}
                   </p>
                 </div>
-              </Reveal>
+
+                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 transition-colors group-hover:text-[#F8FAFC]">
+                  <span>View details</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 8. FREQUENTLY ASKED QUESTIONS */}
-      <FaqSection />
+      {/* 2. WHAT WE BUILD — UNIFIED 3-TAB SHOWCASE */}
+      <CapabilitiesTabs />
 
-      {/* 9. CONTACT & PROJECT INQUIRY SECTION */}
+      {/* 3. HOW WE WORK — SCANNABLE 5-STEP STRIP */}
+      <section className="border-t border-white/10 bg-[#0B0716] py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A855F7]">
+                Our Process
+              </p>
+              <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
+                Simple, transparent delivery in 5 steps.
+              </h2>
+            </div>
+            <Link
+              href="/process"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#F472B6] transition-colors hover:text-[#A855F7]"
+            >
+              <span>See detailed workflow</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {processSteps.map((step) => (
+              <div
+                key={step.step}
+                className="rounded-xl border border-white/10 bg-[#130B24] p-5"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F472B6]">
+                  {step.step}
+                </span>
+                <h3 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-base font-bold text-[#F8FAFC]">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                  {step.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. WHO WE HELP & WHY SHIVORA (CALM 2-COLUMN BAND) */}
+      <section className="border-t border-white/10 bg-[#1A0F2E]/30 py-16 sm:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
+              Who We Help
+            </p>
+            <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-[#F8FAFC] sm:text-3xl">
+              Built for growing businesses, startups, and institutes.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              We partner with teams who want reliable software and practical
+              automation without agency complexity.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {industriesData.map((industry) => (
+                <span
+                  key={industry.slug}
+                  className="rounded-lg border border-white/10 bg-[#0B0716] px-3 py-1.5 text-xs text-slate-200"
+                >
+                  {industry.title}
+                </span>
+              ))}
+            </div>
+
+            <Link
+              href="/industries"
+              className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#A855F7] transition-colors hover:text-[#F472B6]"
+            >
+              <span>See how we help each industry</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#0B0716] p-6 sm:p-8 lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A855F7]">
+              Why Choose SHIVORA
+            </p>
+            <h3 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-[#F8FAFC]">
+              {siteConfig.positioning}
+            </h3>
+
+            <ul className="mt-6 space-y-4">
+              {whyShivoraPoints.slice(0, 4).map((point) => (
+                <li key={point.title} className="flex items-start gap-3">
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#F472B6]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-sm font-semibold text-[#F8FAFC]">
+                      {point.title}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                      {point.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. TOP 4 FAQS */}
+      <FaqSection limit={4} showViewAllLink />
+
+      {/* 6. GUIDED 2-STEP PROJECT INQUIRY */}
       <section
         id="project-inquiry"
-        className="border-t border-white/10 bg-[#0B0716] py-20 sm:py-28"
+        className="border-t border-white/10 bg-[#0B0716] py-16 sm:py-24"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A855F7]">
               Start Your Project
@@ -321,14 +201,13 @@ export default function HomePage() {
             <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
               Tell us what you want to build.
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base text-slate-300">
-              Share your business goals, required service, and timeline. Your
-              inquiry is validated and recorded directly so we can prepare a
-              focused technical roadmap.
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              Two quick steps to share your project goals and receive a clear
+              roadmap.
             </p>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-10">
             <Suspense
               fallback={
                 <div className="rounded-2xl border border-white/10 bg-[#130B24] p-8 text-sm text-slate-400">

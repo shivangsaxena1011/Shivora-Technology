@@ -1,30 +1,52 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { faqItems } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-export function FaqSection() {
+interface FaqSectionProps {
+  limit?: number;
+  showViewAllLink?: boolean;
+}
+
+export function FaqSection({
+  limit,
+  showViewAllLink = false,
+}: FaqSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const items = typeof limit === "number" ? faqItems.slice(0, limit) : faqItems;
 
   return (
     <section
       id="faq"
-      className="border-t border-white/10 bg-[#130B24] py-20 sm:py-28"
+      className="border-t border-white/10 bg-[#130B24] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
-            Frequently Asked Questions
-          </p>
-          <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-            Clear answers before we begin.
-          </h2>
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
+              Common Questions
+            </p>
+            <h2 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
+              Clear answers before we begin.
+            </h2>
+          </div>
+
+          {showViewAllLink && (
+            <Link
+              href="/faq"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A855F7] transition-colors hover:text-[#F472B6]"
+            >
+              <span>View all FAQs</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
-        <div className="mt-12 space-y-3">
-          {faqItems.map((item, idx) => {
+        <div className="mt-10 space-y-3">
+          {items.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
