@@ -22,7 +22,7 @@ export default function HomePage() {
       {/* 1. CLEAN SERVICES GRID */}
       <section
         id="services-overview"
-        className="border-t border-white/10 bg-[#0B0716] py-12 sm:py-24"
+        className="scroll-mt-20 border-t border-white/10 bg-[#0B0716] py-12 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -191,7 +191,7 @@ export default function HomePage() {
       {/* 6. GUIDED 2-STEP PROJECT INQUIRY */}
       <section
         id="project-inquiry"
-        className="border-t border-white/10 bg-[#0B0716] py-12 sm:py-24"
+        className="scroll-mt-20 border-t border-white/10 bg-[#0B0716] py-12 sm:py-24"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">

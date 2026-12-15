@@ -30,7 +30,7 @@ export default function ServicesPage() {
             <article
               key={service.slug}
               id={service.slug}
-              className="rounded-2xl border border-white/10 bg-[#130B24] p-6 sm:p-10"
+              className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#130B24] p-6 sm:p-10"
             >
               <div className="grid gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-7">

@@ -101,6 +101,30 @@ export function CapabilitiesTabs() {
   const active =
     CAPABILITY_TABS.find((t) => t.key === activeKey) ?? CAPABILITY_TABS[0];
 
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") {
+      nextIndex = (index + 1) % CAPABILITY_TABS.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex =
+        (index - 1 + CAPABILITY_TABS.length) % CAPABILITY_TABS.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = CAPABILITY_TABS.length - 1;
+    }
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const targetTab = CAPABILITY_TABS[nextIndex];
+      setActiveKey(targetTab.key);
+      const targetEl = document.getElementById(`capability-tab-${targetTab.key}`);
+      targetEl?.focus();
+    }
+  };
+
   return (
     <section className="border-t border-white/10 bg-[#130B24] py-12 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -129,16 +153,20 @@ export function CapabilitiesTabs() {
           aria-label="Solution categories"
           className="mt-8 inline-flex flex-wrap gap-2 rounded-xl border border-white/10 bg-[#0B0716] p-1.5"
         >
-          {CAPABILITY_TABS.map((tab) => {
+          {CAPABILITY_TABS.map((tab, index) => {
             const Icon = tab.icon;
             const isSelected = tab.key === active.key;
             return (
               <button
                 key={tab.key}
+                id={`capability-tab-${tab.key}`}
                 role="tab"
                 type="button"
                 aria-selected={isSelected}
+                aria-controls={`capability-panel-${tab.key}`}
+                tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveKey(tab.key)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors",
                   isSelected
@@ -161,8 +189,9 @@ export function CapabilitiesTabs() {
 
         {/* Active Tab Content */}
         <div
+          id={`capability-panel-${active.key}`}
           role="tabpanel"
-          aria-label={active.label}
+          aria-labelledby={`capability-tab-${active.key}`}
           className="mt-6 rounded-2xl border border-white/10 bg-[#0B0716] p-6 sm:p-8"
         >
           <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center">

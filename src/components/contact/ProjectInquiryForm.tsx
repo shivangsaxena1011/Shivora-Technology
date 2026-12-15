@@ -69,6 +69,17 @@ export function ProjectInquiryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successState, setSuccessState] =
     useState<SubmissionSuccessState | null>(null);
+  const [syncedUrlService, setSyncedUrlService] = useState(
+    matchedService?.title ?? ""
+  );
+
+  if (matchedService && matchedService.title !== syncedUrlService) {
+    setSyncedUrlService(matchedService.title);
+    setFormData((prev) => ({
+      ...prev,
+      requiredService: matchedService.title,
+    }));
+  }
 
   const handleChange = (field: keyof ProjectInquiryInput, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -108,11 +119,28 @@ export function ProjectInquiryForm() {
 
     if (Object.keys(step1Errors).length > 0) {
       setErrors(step1Errors);
+      if (step1Errors.referenceWebsite) {
+        setShowOptional(true);
+      }
       return;
     }
 
     setErrors({});
     setStep(2);
+  };
+
+  const revealStepForErrors = (fieldErrors: ProjectInquiryErrors) => {
+    if (
+      fieldErrors.projectDescription ||
+      fieldErrors.requiredService ||
+      fieldErrors.expectedTimeline ||
+      fieldErrors.referenceWebsite
+    ) {
+      if (fieldErrors.referenceWebsite) {
+        setShowOptional(true);
+      }
+      setStep(1);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -127,14 +155,7 @@ export function ProjectInquiryForm() {
     const clientCheck = validateInquiryPayload(payload);
     if (!clientCheck.valid) {
       setErrors(clientCheck.errors);
-      if (
-        clientCheck.errors.projectDescription ||
-        clientCheck.errors.requiredService ||
-        clientCheck.errors.expectedTimeline ||
-        clientCheck.errors.referenceWebsite
-      ) {
-        setStep(1);
-      }
+      revealStepForErrors(clientCheck.errors);
       return;
     }
 
@@ -167,12 +188,14 @@ export function ProjectInquiryForm() {
       }
 
       if (!response.ok || !result.ok || !result.referenceId) {
+        const fieldErrors = result.fieldErrors || {};
         setErrors({
-          ...(result.fieldErrors || {}),
+          ...fieldErrors,
           form:
             result.error ||
             "Unable to submit your inquiry right now. Please review your details and try again.",
         });
+        revealStepForErrors(fieldErrors);
         return;
       }
 
@@ -313,6 +336,7 @@ export function ProjectInquiryForm() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                aria-current={step === 1 ? "step" : undefined}
                 onClick={() => setStep(1)}
                 className={cn(
                   "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
@@ -324,16 +348,23 @@ export function ProjectInquiryForm() {
                 1. Your Project
               </button>
               <span className="text-slate-600">/</span>
-              <span
+              <button
+                type="button"
+                aria-current={step === 2 ? "step" : undefined}
+                onClick={() => {
+                  if (step === 1) {
+                    handleNextStep();
+                  }
+                }}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-semibold",
+                  "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
                   step === 2
                     ? "bg-[#A855F7]/20 text-[#A855F7]"
-                    : "text-slate-500"
+                    : "text-slate-400 hover:text-slate-200"
                 )}
               >
                 2. Contact Details
-              </span>
+              </button>
             </div>
             <span className="text-xs text-slate-400">Step {step} of 2</span>
           </div>
@@ -652,7 +683,7 @@ export function ProjectInquiryForm() {
                   id="businessType"
                   value={formData.businessType}
                   onChange={(e) => handleChange("businessType", e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-sm text-[#F8FAFC]"
+                  className="mt-2 w-full rounded-lg border border-white/15 bg-[#0B0716] px-3.5 py-2.5 text-base text-[#F8FAFC] sm:text-sm"
                 >
                   {siteConfig.businessTypes.map((type) => (
                     <option key={type} value={type}>

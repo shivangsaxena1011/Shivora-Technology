@@ -310,12 +310,6 @@ function DeckKeycapModule({
   const capRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 
-  useEffect(() => {
-    return () => {
-      document.body.style.cursor = "auto";
-    };
-  }, []);
-
   useFrame(() => {
     if (!capRef.current) return;
     const targetY = hovered ? -0.035 : active ? -0.02 : 0;
@@ -349,12 +343,10 @@ function DeckKeycapModule({
           e.stopPropagation();
           setHovered(true);
           onHoverChange(true);
-          document.body.style.cursor = "pointer";
         }}
         onPointerOut={() => {
           setHovered(false);
           onHoverChange(false);
-          document.body.style.cursor = "auto";
         }}
       >
         <RoundedBox args={[0.52, 0.16, 0.52]} radius={0.045} smoothness={2}>
@@ -501,6 +493,13 @@ function NexusEngineRig({
 
   const activeModule = hoveredModule ?? selectedModule;
   const activeAccent = MODULE_ACCENTS[activeModule];
+
+  useEffect(() => {
+    document.body.style.cursor = hoveredModule !== null ? "pointer" : "auto";
+    return () => {
+      document.body.style.cursor = "auto";
+    };
+  }, [hoveredModule]);
 
   useFrame((state, delta) => {
     const px = state.pointer.x;

@@ -34,6 +34,7 @@ export function SolutionsGalleryClient() {
           <button
             key={cat}
             type="button"
+            aria-pressed={selectedCategory === cat}
             onClick={() => setSelectedCategory(cat)}
             className={cn(
               "rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors",
@@ -91,7 +92,7 @@ export function SolutionsGalleryClient() {
                 Service Scope
               </Link>
               <Link
-                href="/start-your-project"
+                href={`/start-your-project?service=${encodeURIComponent(item.relatedServiceSlug)}`}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F472B6] transition-colors hover:text-[#A855F7]"
               >
                 <span>Request Solution</span>
