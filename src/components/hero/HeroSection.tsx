@@ -8,7 +8,7 @@ import { SparkCoreCanvas } from "@/components/three/SparkCoreCanvas";
 
 export function HeroSection() {
   return (
-    <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0B0716] pt-24 pb-8">
+    <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0B0716] pt-20 pb-6">
       <div
         aria-hidden="true"
         className="bg-agency-grid pointer-events-none absolute inset-0 opacity-60"
@@ -22,7 +22,7 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0B0716] to-transparent"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-8 px-4 py-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
         {/* Left Editorial Column */}
         <div className="lg:col-span-6">
           <div className="inline-flex items-center gap-2.5 rounded-md border border-white/10 bg-[#1A0F2E]/80 px-3 py-1.5 backdrop-blur-sm">
@@ -35,22 +35,22 @@ export function HeroSection() {
             </span>
           </div>
 
-          <h1 className="mt-6 font-[family-name:var(--font-space-grotesk)] text-4xl font-bold leading-[1.06] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-6xl">
+          <h1 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl font-bold leading-[1.06] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-[3.35rem]">
             Your Business Deserves{" "}
             <span className="bg-gradient-to-r from-[#A855F7] to-[#F472B6] bg-clip-text text-transparent">
               Smarter Technology.
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
             {siteConfig.heroSubheadline}
           </p>
 
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#F472B6]">
+          <p className="mt-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F472B6]">
             {siteConfig.positioning}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <Link
               href="/start-your-project"
               className="inline-flex items-center gap-2.5 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#EC4899] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(168,85,247,0.3)] transition-transform hover:-translate-y-0.5"
@@ -69,7 +69,7 @@ export function HeroSection() {
         </div>
 
         {/* Right 3D Core Column */}
-        <div className="relative h-[360px] w-full sm:h-[440px] lg:col-span-6 lg:h-[540px]">
+        <div className="relative h-[340px] w-full sm:h-[420px] lg:col-span-6 lg:h-[490px]">
           <SparkCoreCanvas />
           <div className="pointer-events-none absolute bottom-2 right-2 hidden rounded border border-white/10 bg-[#0B0716]/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] text-slate-400 sm:block">
             INTERACTIVE 3D ENGINE &bull; WEB / AI / SYSTEMS

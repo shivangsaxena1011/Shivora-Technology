@@ -221,25 +221,25 @@ function SparkCoreAssembly({ isMobile, scrollProgress }: SparkCoreSceneProps) {
       {/* Orbiting Capabilities */}
       <OrbitModule
         label="WEB"
-        radius={2.35}
+        radius={2.15}
         speed={0.42}
         phase={0}
-        tilt={0.45}
+        tilt={0.42}
         accentColor="#A855F7"
         geometryType="octahedron"
       />
       <OrbitModule
         label="AI & AUTO"
-        radius={2.55}
+        radius={2.25}
         speed={0.34}
         phase={(Math.PI * 2) / 3}
-        tilt={-0.55}
+        tilt={-0.48}
         accentColor="#F472B6"
         geometryType="box"
       />
       <OrbitModule
         label="SYSTEMS"
-        radius={2.2}
+        radius={2.05}
         speed={0.48}
         phase={(Math.PI * 4) / 3}
         tilt={0.35}
@@ -266,7 +266,7 @@ export default function SparkCoreScene({
   return (
     <Canvas
       dpr={isMobile ? [1, 1.5] : [1, 2]}
-      camera={{ position: [0, 0.35, 6.4], fov: 44 }}
+      camera={{ position: [0, 0.35, 7.4], fov: 44 }}
       gl={{
         antialias: true,
         alpha: true,
