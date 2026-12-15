@@ -5,19 +5,20 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Environment,
   Float,
-  Html,
   Lightformer,
   RoundedBox,
   Sparkles,
 } from "@react-three/drei";
 import * as THREE from "three";
 
+export type ModuleKey = "WEB" | "AI" | "SYSTEMS";
+
 interface SparkCoreSceneProps {
   isMobile: boolean;
   scrollProgress: number;
+  activeModule: ModuleKey;
+  onSelectModule: (key: ModuleKey) => void;
 }
-
-type ModuleKey = "WEB" | "AI" | "SYSTEMS";
 
 const MODULE_ACCENTS: Record<ModuleKey, string> = {
   WEB: "#A855F7",
@@ -295,14 +296,12 @@ function RisingMicroVoxels({ isMobile }: { isMobile: boolean }) {
 }
 
 function DeckKeycapModule({
-  label,
   position,
   accentColor,
   active,
   onSelect,
   onHoverChange,
 }: {
-  label: ModuleKey;
   position: [number, number, number];
   accentColor: string;
   active: boolean;
@@ -378,25 +377,6 @@ function DeckKeycapModule({
           />
         </mesh>
       </group>
-
-      <Html
-        position={[0, -0.24, 0.34]}
-        center
-        distanceFactor={8.5}
-        style={{ pointerEvents: "none" }}
-      >
-        <div
-          className="rounded border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] whitespace-nowrap transition-colors"
-          style={{
-            borderColor:
-              hovered || active ? accentColor : "rgba(255,255,255,0.16)",
-            backgroundColor: "rgba(11, 7, 22, 0.9)",
-            color: hovered || active ? accentColor : "#E2E8F0",
-          }}
-        >
-          {label}
-        </div>
-      </Html>
     </group>
   );
 }
@@ -489,7 +469,6 @@ function ArchitecturalBase({
 
       {/* 3 Interactive 3D Keycap Modules */}
       <DeckKeycapModule
-        label="WEB"
         position={[-0.95, 0.2, 1.05]}
         accentColor={MODULE_ACCENTS.WEB}
         active={activeModule === "WEB"}
@@ -497,7 +476,6 @@ function ArchitecturalBase({
         onHoverChange={(h) => onHoverModule(h ? "WEB" : null)}
       />
       <DeckKeycapModule
-        label="AI"
         position={[0.0, 0.2, 1.22]}
         accentColor={MODULE_ACCENTS.AI}
         active={activeModule === "AI"}
@@ -505,7 +483,6 @@ function ArchitecturalBase({
         onHoverChange={(h) => onHoverModule(h ? "AI" : null)}
       />
       <DeckKeycapModule
-        label="SYSTEMS"
         position={[0.95, 0.2, 1.05]}
         accentColor={MODULE_ACCENTS.SYSTEMS}
         active={activeModule === "SYSTEMS"}
@@ -516,12 +493,16 @@ function ArchitecturalBase({
   );
 }
 
-function NexusEngineRig({ isMobile, scrollProgress }: SparkCoreSceneProps) {
+function NexusEngineRig({
+  isMobile,
+  scrollProgress,
+  activeModule: selectedModule,
+  onSelectModule,
+}: SparkCoreSceneProps) {
   const rigRef = useRef<THREE.Group>(null);
   const glassRingRef = useRef<THREE.Mesh>(null);
   const [monolithHovered, setMonolithHovered] = useState(false);
   const [hoveredModule, setHoveredModule] = useState<ModuleKey | null>(null);
-  const [selectedModule, setSelectedModule] = useState<ModuleKey>("AI");
 
   const activeModule = hoveredModule ?? selectedModule;
   const activeAccent = MODULE_ACCENTS[activeModule];
@@ -593,7 +574,7 @@ function NexusEngineRig({ isMobile, scrollProgress }: SparkCoreSceneProps) {
 
       <ArchitecturalBase
         activeModule={activeModule}
-        onSelectModule={setSelectedModule}
+        onSelectModule={onSelectModule}
         onHoverModule={setHoveredModule}
       />
 
@@ -612,6 +593,8 @@ function NexusEngineRig({ isMobile, scrollProgress }: SparkCoreSceneProps) {
 export default function SparkCoreScene({
   isMobile,
   scrollProgress,
+  activeModule,
+  onSelectModule,
 }: SparkCoreSceneProps) {
   return (
     <Canvas
@@ -666,7 +649,12 @@ export default function SparkCoreScene({
         />
       </Environment>
 
-      <NexusEngineRig isMobile={isMobile} scrollProgress={scrollProgress} />
+      <NexusEngineRig
+        isMobile={isMobile}
+        scrollProgress={scrollProgress}
+        activeModule={activeModule}
+        onSelectModule={onSelectModule}
+      />
     </Canvas>
   );
 }

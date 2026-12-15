@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import type { ModuleKey } from "@/components/three/SparkCoreScene";
 import { useDeviceCapabilities } from "@/hooks/useDeviceCapabilities";
+import { cn } from "@/lib/utils";
 
 const SparkCoreScene = dynamic(
   () => import("@/components/three/SparkCoreScene"),
@@ -11,6 +13,12 @@ const SparkCoreScene = dynamic(
     loading: () => <SparkCoreFallback />,
   }
 );
+
+const MODULE_OPTIONS: Array<{ key: ModuleKey; label: string; dot: string }> = [
+  { key: "WEB", label: "WEB PLATFORMS", dot: "bg-[#A855F7]" },
+  { key: "AI", label: "AI AUTOMATION", dot: "bg-[#F472B6]" },
+  { key: "SYSTEMS", label: "CUSTOM SYSTEMS", dot: "bg-[#38BDF8]" },
+];
 
 function SparkCoreFallback() {
   return (
@@ -26,15 +34,6 @@ function SparkCoreFallback() {
         <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-[#A855F7]/50 bg-[#130B24] shadow-[0_0_40px_rgba(168,85,247,0.25)]">
           <div className="h-5 w-5 rotate-45 rounded-sm bg-gradient-to-br from-[#A855F7] to-[#F472B6]" />
         </div>
-        <span className="absolute -top-2 rounded border border-white/15 bg-[#0B0716]/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.18em] text-[#A855F7]">
-          WEB
-        </span>
-        <span className="absolute -bottom-2 left-2 rounded border border-white/15 bg-[#0B0716]/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.18em] text-[#F472B6]">
-          AI &amp; AUTO
-        </span>
-        <span className="absolute -bottom-2 right-2 rounded border border-white/15 bg-[#0B0716]/90 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.18em] text-[#A855F7]">
-          SYSTEMS
-        </span>
       </div>
     </div>
   );
@@ -44,6 +43,7 @@ export function SparkCoreCanvas() {
   const { mounted, isMobile, prefersReducedMotion, hasWebGL } =
     useDeviceCapabilities();
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeModule, setActiveModule] = useState<ModuleKey>("AI");
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -61,10 +61,48 @@ export function SparkCoreCanvas() {
 
   return (
     <div
-      className="h-full w-full"
-      aria-label="Interactive 3D Digital Core visualization representing Web, AI Automation, and Systems"
+      className="relative h-full w-full"
+      aria-label="Interactive 3D Kinetic Monolith representing Web Platforms, AI Automation, and Custom Systems"
     >
-      <SparkCoreScene isMobile={isMobile} scrollProgress={scrollProgress} />
+      <SparkCoreScene
+        isMobile={isMobile}
+        scrollProgress={scrollProgress}
+        activeModule={activeModule}
+        onSelectModule={setActiveModule}
+      />
+
+      {/* Clean synchronized 3D mode dock */}
+      <div
+        role="group"
+        aria-label="Select 3D Nexus focus module"
+        className="absolute inset-x-0 bottom-1 flex justify-center"
+      >
+        <div className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0B0716]/85 p-1 backdrop-blur-md">
+          {MODULE_OPTIONS.map((opt) => {
+            const active = activeModule === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setActiveModule(opt.key)}
+                aria-pressed={active}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] transition-colors",
+                  active
+                    ? "bg-[#1A0F2E] text-[#F8FAFC] ring-1 ring-[#A855F7]/60"
+                    : "text-slate-400 hover:text-slate-200"
+                )}
+              >
+                <span
+                  className={cn("h-1.5 w-1.5 rounded-full", opt.dot)}
+                  aria-hidden="true"
+                />
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
